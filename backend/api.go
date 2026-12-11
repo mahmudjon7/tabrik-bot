@@ -218,11 +218,11 @@ func (a *API) loadCard(w http.ResponseWriter, r *http.Request) *Card {
 // ---------- marshrutlar ----------
 
 func (a *API) config(w http.ResponseWriter, _ *http.Request) {
-	username := ""
+	username, inline := "", false
 	if a.bot != nil {
-		username = a.bot.Username()
+		username, inline = a.bot.Username(), a.bot.Inline()
 	}
-	writeJSON(w, 200, map[string]any{"bot": username})
+	writeJSON(w, 200, map[string]any{"bot": username, "inline": inline})
 }
 
 func (a *API) saveCard(w http.ResponseWriter, r *http.Request) {

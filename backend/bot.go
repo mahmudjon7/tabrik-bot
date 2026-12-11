@@ -30,6 +30,8 @@ type Bot struct {
 	mode      string // "webhook" yoki "polling"
 	secret    string // webhook so'rovini tekshirish uchun maxfiy kalit
 	menuText  string
+	inlineOK  bool      // BotFather'da /setinline yoqilganmi
+	inlineAt  time.Time // oxirgi tekshiruv vaqti
 }
 
 const webhookPath = "/tg/webhook"
@@ -71,6 +73,26 @@ func (b *Bot) Username() string {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 	return b.username
+}
+
+// Inline rejim yoqilganmi — BotFather'da o'zgarsa ham qayta ishga tushirmasdan bilinadi (1 daqiqada bir tekshiriladi).
+func (b *Bot) Inline() bool {
+	b.mu.RLock()
+	fresh, v := time.Since(b.inlineAt) < time.Minute, b.inlineOK
+	b.mu.RUnlock()
+	if fresh {
+		return v
+	}
+	var me struct {
+		Inline bool `json:"supports_inline_queries"`
+	}
+	if err := b.call("getMe", map[string]any{}, &me); err != nil {
+		return v
+	}
+	b.mu.Lock()
+	b.inlineOK, b.inlineAt = me.Inline, time.Now()
+	b.mu.Unlock()
+	return me.Inline
 }
 
 func (b *Bot) https() bool { return strings.HasPrefix(b.publicURL, "https://") }

@@ -29,7 +29,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
 }
 
 export const api = {
-  config: () => req<{ bot: string }>('GET', '/api/config'),
+  config: () => req<{ bot: string; inline?: boolean }>('GET', '/api/config'),
   save: (b: { id?: string; kind: Kind; theme: string; data: CardData }) => req<{ id: string }>('POST', '/api/cards', b),
   card: (id: string) => req<Card>('GET', `/api/cards/${id}`),
   del: (id: string) => req<{ ok: boolean }>('DELETE', `/api/cards/${id}`),

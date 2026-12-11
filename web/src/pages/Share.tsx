@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Fa, I } from '../components/Icon';
 import { motion } from 'motion/react';
-import { cardLink, getBot } from '../lib/api';
+import { api, cardLink } from '../lib/api';
 import { haptic, openLink, tg } from '../lib/tg';
 import type { Kind } from '../data/themes';
 
 export async function shareCard(id: string, kind: Kind, mode: 'c' | 'w' = 'c') {
   haptic.tap();
-  const bot = await getBot();
-  // Bot bo'lsa — inline rejim: foydalanuvchi chatni tanlaydi, tabrik tugmasi bilan joylanadi
-  if (mode === 'c' && bot && tg?.switchInlineQuery && tg.isVersionAtLeast?.('6.7')) {
+  const cfg = await api.config().catch(() => ({ bot: '', inline: false }));
+  // Inline rejim yoqilgan bo'lsa — foydalanuvchi chatni tanlaydi, tabrik tugmasi bilan joylanadi.
+  // Aks holda oddiy Telegram "ulashish" oynasi (havola bilan).
+  if (mode === 'c' && cfg.bot && cfg.inline && tg?.switchInlineQuery && tg.isVersionAtLeast?.('6.7')) {
     tg.switchInlineQuery(id, ['users', 'groups', 'channels']);
     return;
   }
