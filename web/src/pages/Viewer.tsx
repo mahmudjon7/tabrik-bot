@@ -38,7 +38,8 @@ export function Viewer({ card, preview, onClose }: { card: View; preview?: boole
 
   useEffect(() => () => stop(), []);
   const begin = useCallback(() => {
-    // Musiqa o'zi yoqilmaydi — faqat pastdagi tugma bilan yoqiladi
+    // Tabrik olgan odamda konvert ochilganda musiqa o'zi chalinadi; ko'rib chiqishda (preview) jim
+    if (!preview && track !== 'none') { play(track); setMusic(true); }
     if (!preview && card.id) api.open(card.id).catch(() => {});
   }, [track, preview, card.id]);
 
