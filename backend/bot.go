@@ -372,8 +372,19 @@ func (b *Bot) cardResult(c *Card) map[string]any {
 		"type": "photo", "id": c.ID, "photo_url": b.publicURL + "/cover/" + c.Theme + ".jpg", "thumbnail_url": b.publicURL + "/cover/" + c.Theme + ".thumb.jpg",
 		"photo_width": 1200, "photo_height": 630, "title": title, "description": "Bosib yuboring",
 		"caption": caption, "parse_mode": "HTML",
-		"reply_markup": map[string]any{"inline_keyboard": [][]map[string]any{{{"text": btn, "url": b.openURL("c", c.ID)}}}},
+		"reply_markup": map[string]any{"inline_keyboard": [][]map[string]any{
+			{{"text": btn, "url": b.openURL("c", c.ID)}},
+			{{"text": "✍️ Siz ham tabrik yozing", "url": b.homeURL()}},
+		}},
 	}
+}
+
+// Ilovaning bosh sahifasi (yangi tabrik tayyorlash uchun)
+func (b *Bot) homeURL() string {
+	if b.HasMain() {
+		return "https://t.me/" + b.Username() + "?startapp"
+	}
+	return "https://t.me/" + b.Username() + "?start=new"
 }
 
 // Inline javob (BotFather'da /setinline yoqilgan bo'lsa)
