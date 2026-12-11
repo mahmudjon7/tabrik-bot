@@ -63,7 +63,7 @@ export function Balloon3D({ color, size = 80, className = '', style }: { color: 
 }
 
 export const HOLIDAY_STICKER: Record<string, string> = {
-  navruz: 'tulip', ramazon: 'moon', qurbon: 'mosque', mart8: 'bouquet', yangiyil: 'tree',
+  navruz: 'tulip', ramazon: 'moon', qurbon: 'mosque', yangiyil: 'tree',
   bitiruv: 'gradcap', chaqaloq: 'teddy', ustoz: 'books', mustaqillik: 'dove',
 };
 export const KIND_STICKER: Record<Kind, string> = { birthday: 'cake', wedding: 'ring', holiday: 'fireworks' };
@@ -77,7 +77,6 @@ export function stickersFor(theme: Theme, sub?: string): string[] {
     'bd-rose': ['rose', 'heart', 'champagne'], 'bd-sunrise': ['star', 'sparkles', 'popper'],
     'wd-rose': ['rose', 'ring', 'heart'], 'wd-night': ['moon', 'ring', 'star'], 'wd-garden': ['bouquet', 'dove', 'ring'],
     'hd-baby-girl': ['teddy', 'bottle', 'heart'], 'hd-baby-boy': ['teddy', 'bottle', 'star'], 'hd-newyear3': ['snowman', 'snowflake', 'gift'],
-    'hd-mart8b': ['sunflower', 'bouquet', 'heart'],
   };
   if (byTheme[theme.id]) return byTheme[theme.id];
   if (theme.kinds.includes('wedding')) return ['ring', 'champagne', 'dove'];
@@ -85,7 +84,7 @@ export function stickersFor(theme: Theme, sub?: string): string[] {
     const main = HOLIDAY_STICKER[sub || theme.subs?.[0] || ''] || 'fireworks';
     const extra: Record<string, string[]> = {
       yangiyil: ['snowman', 'gift'], ramazon: ['lantern', 'star'], qurbon: ['moon', 'star'], navruz: ['blossom', 'sunflower'],
-      mart8: ['tulip', 'heart'], bitiruv: ['books', 'popper'], chaqaloq: ['bottle', 'heart'], ustoz: ['bouquet', 'star'], mustaqillik: ['fireworks', 'sparkles'],
+      bitiruv: ['books', 'popper'], chaqaloq: ['bottle', 'heart'], ustoz: ['bouquet', 'star'], mustaqillik: ['fireworks', 'sparkles'],
     };
     return [main, ...(extra[sub || theme.subs?.[0] || ''] || ['sparkles', 'popper'])];
   }

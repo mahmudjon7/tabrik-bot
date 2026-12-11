@@ -315,7 +315,7 @@ func (b *Bot) handle(u update) {
 		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>Tabrik</b> — sevimli insonlaringiz uchun interaktiv tabriklar.\n\n" +
 			"🎂 Tug'ilgan kun: sham puflash, sovg'a, sharlardagi tilaklar\n" +
 			"💍 To'y taklifnomasi: kunlar sanog'i, xarita, mehmonlar ro'yxati\n" +
-			"🎉 Bayramlar: Navro'z, Hayit, 8-mart, Yangi yil va boshqalar\n\n" +
+			"🎉 Bayramlar: Navro'z, Hayit, Yangi yil, Bitiruv va boshqalar\n\n" +
 			"Hammasi bepul. Boshlash uchun tugmani bosing 👇"}
 		if kb := b.webAppKB("🎁 Tabrik tayyorlash", ""); kb != nil {
 			body["reply_markup"] = kb
@@ -328,7 +328,7 @@ var idRe = regexp.MustCompile(`^[A-Za-z0-9]{4,12}$`)
 
 // Inline rejim: ilovadagi «Yuborish» tugmasi chat tanlatadi va shu tabrikni joylaydi.
 var holidayName = map[string]string{
-	"navruz": "Navro'z", "ramazon": "Ramazon hayiti", "qurbon": "Qurbon hayiti", "mart8": "8-mart", "yangiyil": "Yangi yil",
+	"navruz": "Navro'z", "ramazon": "Ramazon hayiti", "qurbon": "Qurbon hayiti", "yangiyil": "Yangi yil",
 	"bitiruv": "bitiruv", "chaqaloq": "chaqaloq", "ustoz": "Ustozlar kuni", "mustaqillik": "Mustaqillik kuni",
 }
 

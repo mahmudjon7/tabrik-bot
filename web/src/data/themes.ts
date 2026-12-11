@@ -15,14 +15,13 @@ export type Scene = { id: string; icon: IconDefinition; title: string; fixed?: b
 export const KINDS: Record<Kind, { title: string; icon: IconDefinition; hint: string }> = {
   birthday: { title: 'Tug\'ilgan kun', icon: I.faCakeCandles, hint: 'Sham puflash, sovg\'a, sharlardagi tilaklar' },
   wedding: { title: 'To\'y taklifnomasi', icon: I.faRing, hint: 'Kunlar sanog\'i, xarita, mehmonlar ro\'yxati' },
-  holiday: { title: 'Bayramlar', icon: I.faWandMagicSparkles, hint: 'Navro\'z, Hayit, 8-mart, Yangi yil va boshqalar' },
+  holiday: { title: 'Bayramlar', icon: I.faWandMagicSparkles, hint: 'Navro\'z, Hayit, Yangi yil, Bitiruv va boshqalar' },
 };
 
 export const HOLIDAYS: Record<string, { title: string; icon: string; greet: string }> = {
   navruz: { title: 'Navro\'z', icon: '🌷', greet: 'Navro\'z bayramingiz muborak!' },
   ramazon: { title: 'Ramazon hayiti', icon: '🌙', greet: 'Ramazon hayitingiz muborak!' },
   qurbon: { title: 'Qurbon hayiti', icon: '🕌', greet: 'Qurbon hayitingiz muborak!' },
-  mart8: { title: '8-mart', icon: '💐', greet: 'Xalqaro xotin-qizlar kuni muborak!' },
   yangiyil: { title: 'Yangi yil', icon: '🎄', greet: 'Yangi yilingiz muborak!' },
   bitiruv: { title: 'Bitiruv', icon: '🎓', greet: 'Bitiruvingiz muborak!' },
   chaqaloq: { title: 'Chaqaloq tug\'ildi', icon: '👶', greet: 'Farzand muborak!' },
@@ -62,8 +61,6 @@ export const THEMES: Theme[] = [
   { id: 'hd-navruz2', kinds: ['holiday'], subs: ['navruz'], name: 'Sumalak oqshomi', bg: 'radial-gradient(100% 80% at 50% 20%, #ffcf8a 0%, #f39248 50%, #a24a1c 100%)', deco: 'suzani', fx: 'petals', accent: '#7a2e0e', card: 'paper', font: 'Playfair Display', ink: '#3b1d0e', music: 'spring' },
   { id: 'hd-ramazon', kinds: ['holiday'], subs: ['ramazon', 'qurbon'], name: 'Oy va fonuslar', bg: 'radial-gradient(100% 70% at 50% 0%, #1c3b5a 0%, #0b1e33 60%, #050e1a 100%)', deco: 'lanterns', fx: 'stars', accent: '#f2c96b', card: 'dark', font: 'Playfair Display', music: 'calm' },
   { id: 'hd-ramazon2', kinds: ['holiday'], subs: ['ramazon', 'qurbon'], name: 'Zumrad masjid', bg: 'linear-gradient(180deg, #0f5d4f 0%, #093a32 100%)', deco: 'mosque', fx: 'gold', accent: '#f2d48a', card: 'dark', font: 'Playfair Display', music: 'calm' },
-  { id: 'hd-mart8', kinds: ['holiday'], subs: ['mart8'], name: 'Lola guldasta', bg: 'linear-gradient(180deg, #ffe3ec 0%, #ffc1d4 100%)', deco: 'tulips', fx: 'petals', accent: '#c2185b', card: 'light', font: 'Dancing Script', music: 'romantic' },
-  { id: 'hd-mart8b', kinds: ['holiday'], subs: ['mart8'], name: 'Mimoza', bg: 'linear-gradient(180deg, #fff9d6 0%, #ffe680 100%)', deco: 'roses', fx: 'petals', accent: '#9a6a00', card: 'light', font: 'Parisienne', music: 'spring' },
   { id: 'hd-newyear', kinds: ['holiday'], subs: ['yangiyil'], name: 'Qorli kecha', bg: 'linear-gradient(180deg, #0b2447 0%, #19376d 60%, #576cbc 100%)', deco: 'tree', fx: 'snow', accent: '#ffd166', card: 'dark', font: 'Playfair Display', music: 'winter' },
   { id: 'hd-newyear2', kinds: ['holiday'], subs: ['yangiyil'], name: 'Qizil va oltin', bg: 'radial-gradient(100% 80% at 50% 0%, #b3122e 0%, #6e0a1c 70%, #3a040e 100%)', deco: 'lights', fx: 'snow', accent: '#ffd166', card: 'paper', font: 'Lobster', ink: '#4a0b16', music: 'winter' },
   { id: 'hd-newyear3', kinds: ['holiday'], subs: ['yangiyil'], name: 'Muz saroy', bg: 'linear-gradient(180deg, #e8f4ff 0%, #bcdcff 100%)', deco: 'snowflakes', fx: 'snow', accent: '#1d5fa8', card: 'light', font: 'Montserrat', music: 'winter' },
@@ -140,7 +137,6 @@ export const TEXTS: { birthday: string[]; wedding: string[]; holiday: Record<str
     navruz: ['Navro\'zi olam muborak! Bahor sizning xonadoningizga ham yangi umid, fayz va baraka olib kirsin.', 'Tabiat uyg\'onganidek, qalbingizda ham yangi orzular uyg\'onsin. Navro\'z muborak!'],
     ramazon: ['Ramazon hayitingiz muborak! Tutgan ro\'zalaringiz, qilgan ibodatlaringiz qabul bo\'lsin.', 'Hayit kunlari xonadoningizga tinchlik, dasturxoningizga baraka, qalbingizga xotirjamlik olib kelsin.'],
     qurbon: ['Qurbon hayitingiz muborak! Qilgan ibodatlaringiz qabul bo\'lsin, xonadoningiz doim fayzli bo\'lsin.', 'Bu muborak kunlarda duolaringiz ijobat bo\'lsin, yaqinlaringiz doim yoningizda bo\'lsin.'],
-    mart8: ['Bahor bayrami bilan! Siz kabi go\'zal va mehribon ayollar bu dunyoni yanada chiroyli qiladi.', 'Har doim gullardek go\'zal, bahordek yosh bo\'ling! 8-mart bayramingiz muborak!'],
     yangiyil: ['Yangi yilingiz muborak! Kelayotgan yil eskisidan ham baxtliroq, omadliroq va yorqinroq bo\'lsin!', 'Yangi yil — yangi orzular, yangi cho\'qqilar. Barchasiga erishishingizni tilayman!'],
     bitiruv: ['Bitiruvingiz muborak! Bu — katta yo\'lning boshi. Oldinda sizni ajoyib cho\'qqilar kutmoqda!', 'Mehnatingiz samarasini ko\'rgan kuningiz bilan! Endi esa yangi orzular sari olg\'a!'],
     chaqaloq: ['Farzand muborak! Chaqaloq sog\'-salomat, baxtli bo\'lib o\'ssin, sizlarga quvonch keltirsin.', 'Oilangizga yangi a\'zo qo\'shilgani bilan! Uyingiz kulgi va baxtga to\'lsin.'],
