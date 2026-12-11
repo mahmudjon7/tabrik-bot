@@ -151,5 +151,5 @@ export const TEXTS: { birthday: string[]; wedding: string[]; holiday: Record<str
 
 export const REPLY_CHIPS: { text: string; icon: IconDefinition }[] = [
   { text: 'Rahmat', icon: I.faHeart }, { text: 'Juda yoqdi', icon: I.faFaceGrinHearts }, { text: 'Yig\'lab yubordim', icon: I.faFaceSadTear },
-  { text: 'Siz eng zo\'risiz!', icon: I.faFire }, { text: 'Kutilmagan bo\'ldi', icon: I.faFaceSurprise }, { text: 'Quchoqlayman', icon: I.faHandHoldingHeart },
+  { text: 'Kutilmagan bo\'ldi', icon: I.faFaceSurprise }, { text: 'Quchoqlayman', icon: I.faHandHoldingHeart },
 ];
