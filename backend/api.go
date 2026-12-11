@@ -22,18 +22,23 @@ import (
 )
 
 type API struct {
-	cfg   Config
-	store *Store
-	bot   *Bot
+	cfg    Config
+	store  *Store
+	bot    *Bot
+	admins map[int64]bool
 }
 
 type Me struct {
 	Key  string
 	Chat int64
+	User TgUser
 }
+
+func (a *API) isAdmin(me *Me) bool { return me != nil && me.Chat != 0 && a.admins[me.Chat] }
 
 func (a *API) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/config", a.config)
+	mux.HandleFunc("GET /api/admin/stats", a.adminStats)
 	mux.HandleFunc("POST /api/cards", a.saveCard)
 	mux.HandleFunc("GET /api/cards/{id}", a.getCard)
 	mux.HandleFunc("DELETE /api/cards/{id}", a.deleteCard)
@@ -73,8 +78,9 @@ var guestRe = regexp.MustCompile(`^[a-zA-Z0-9]{12,40}$`)
 // whoAmI: Telegram initData imzosi tekshiriladi; bot yo'q bo'lsa (brauzerda sinov) brauzer kaliti.
 func (a *API) whoAmI(r *http.Request) *Me {
 	if init := r.Header.Get("X-Tg-Init"); init != "" && a.cfg.BotToken != "" {
-		if id, ok := checkInitData(init, a.cfg.BotToken); ok {
-			return &Me{Key: "tg:" + strconv.FormatInt(id, 10), Chat: id}
+		if u, ok := checkInitData(init, a.cfg.BotToken); ok {
+			a.store.TouchUser(u, "app")
+			return &Me{Key: "tg:" + strconv.FormatInt(u.ID, 10), Chat: u.ID, User: u}
 		}
 	}
 	if g := r.Header.Get("X-Guest"); guestRe.MatchString(g) {
@@ -83,10 +89,10 @@ func (a *API) whoAmI(r *http.Request) *Me {
 	return nil
 }
 
-func checkInitData(init, token string) (int64, bool) {
+func checkInitData(init, token string) (TgUser, bool) {
 	vals, err := url.ParseQuery(init)
 	if err != nil {
-		return 0, false
+		return TgUser{}, false
 	}
 	hash := vals.Get("hash")
 	vals.Del("hash")
@@ -105,15 +111,13 @@ func checkInitData(init, token string) (int64, bool) {
 	mac = hmac.New(sha256.New, secret)
 	mac.Write([]byte(strings.Join(parts, "\n")))
 	if !hmac.Equal([]byte(hex.EncodeToString(mac.Sum(nil))), []byte(hash)) {
-		return 0, false
+		return TgUser{}, false
 	}
-	var u struct {
-		ID int64 `json:"id"`
-	}
+	var u TgUser
 	if json.Unmarshal([]byte(vals.Get("user")), &u) != nil || u.ID == 0 {
-		return 0, false
+		return TgUser{}, false
 	}
-	return u.ID, true
+	return u, true
 }
 
 func who(d CardData) string {
@@ -217,12 +221,26 @@ func (a *API) loadCard(w http.ResponseWriter, r *http.Request) *Card {
 
 // ---------- marshrutlar ----------
 
-func (a *API) config(w http.ResponseWriter, _ *http.Request) {
+func (a *API) config(w http.ResponseWriter, r *http.Request) {
 	username, inline := "", false
 	if a.bot != nil {
 		username, inline = a.bot.Username(), a.bot.Inline()
 	}
-	writeJSON(w, 200, map[string]any{"bot": username, "inline": inline})
+	writeJSON(w, 200, map[string]any{"bot": username, "inline": inline, "admin": a.isAdmin(a.whoAmI(r))})
+}
+
+// Admin panel: faqat .env dagi ADMIN_IDS ro'yxatidagi Telegram foydalanuvchilar uchun.
+func (a *API) adminStats(w http.ResponseWriter, r *http.Request) {
+	if !a.isAdmin(a.whoAmI(r)) {
+		fail(w, 403, "ruxsat yo'q")
+		return
+	}
+	st, err := a.store.Stats()
+	if err != nil {
+		fail(w, 500, "xato")
+		return
+	}
+	writeJSON(w, 200, st)
 }
 
 func (a *API) saveCard(w http.ResponseWriter, r *http.Request) {

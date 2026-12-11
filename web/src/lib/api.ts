@@ -28,8 +28,16 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   return j as T;
 }
 
+export type AdminStats = {
+  users: number; usersToday: number; usersWeek: number; activeToday: number; activeWeek: number;
+  cards: number; cardsToday: number; byKind: Record<string, number>; opened: number; replies: number; wishes: number; guests: number;
+  days: { day: string; users: number; cards: number }[];
+  recent: { id: number; name: string; username: string; firstSeen: number; lastSeen: number; cards: number }[];
+};
+
 export const api = {
-  config: () => req<{ bot: string; inline?: boolean }>('GET', '/api/config'),
+  config: () => req<{ bot: string; inline?: boolean; admin?: boolean }>('GET', '/api/config'),
+  adminStats: () => req<AdminStats>('GET', '/api/admin/stats'),
   save: (b: { id?: string; kind: Kind; theme: string; data: CardData }) => req<{ id: string }>('POST', '/api/cards', b),
   card: (id: string) => req<Card>('GET', `/api/cards/${id}`),
   del: (id: string) => req<{ ok: boolean }>('DELETE', `/api/cards/${id}`),

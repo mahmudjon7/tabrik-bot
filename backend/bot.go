@@ -32,6 +32,7 @@ type Bot struct {
 	menuText  string
 	inlineOK  bool      // BotFather'da /setinline yoqilganmi
 	inlineAt  time.Time // oxirgi tekshiruv vaqti
+	admins    map[int64]bool
 }
 
 const webhookPath = "/tg/webhook"
@@ -179,6 +180,7 @@ func (b *Bot) Notify(chat int64, htmlText, button, suffix string) {
 type update struct {
 	UpdateID int64 `json:"update_id"`
 	Message  *struct {
+		From *TgUser `json:"from"`
 		Chat struct {
 			ID   int64  `json:"id"`
 			Type string `json:"type"`
@@ -273,6 +275,13 @@ func (b *Bot) handle(u update) {
 		return
 	}
 	chat := u.Message.Chat.ID
+	if u.Message.From != nil {
+		b.store.TouchUser(*u.Message.From, "bot")
+	}
+	if strings.HasPrefix(u.Message.Text, "/stats") && b.admins[chat] {
+		b.sendStats(chat)
+		return
+	}
 	m := startRe.FindStringSubmatch(strings.TrimSpace(u.Message.Text))
 	if m != nil && m[2] != "" {
 		c, err := b.store.Card(m[2])
@@ -347,4 +356,24 @@ func or(a, b string) string {
 		return a
 	}
 	return b
+}
+
+// /stats — adminlar uchun qisqa hisobot (to'liq panel Mini App ichida)
+func (b *Bot) sendStats(chat int64) {
+	st, err := b.store.Stats()
+	if err != nil {
+		return
+	}
+	text := fmt.Sprintf("📊 <b>Tabrik statistikasi</b>\n\n"+
+		"👥 Foydalanuvchilar: <b>%d</b>\n   bugun yangi: %d · 7 kunda: %d\n   bugun faol: %d · 7 kunda: %d\n\n"+
+		"🎁 Tabriklar: <b>%d</b> (bugun %d)\n   tug'ilgan kun: %d · to'y: %d · bayram: %d\n   ochilgan: %d\n\n"+
+		"💬 Javoblar: %d · 🎈 Tilaklar: %d · 🙋 To'y mehmonlari: %d",
+		st.Users, st.UsersToday, st.UsersWeek, st.ActiveDay, st.ActiveWeek,
+		st.Cards, st.CardsToday, st.ByKind["birthday"], st.ByKind["wedding"], st.ByKind["holiday"], st.Opened,
+		st.Replies, st.Wishes, st.Guests)
+	body := map[string]any{"chat_id": chat, "text": text, "parse_mode": "HTML"}
+	if kb := b.webAppKB("📊 Admin panel", "?admin=1"); kb != nil {
+		body["reply_markup"] = kb
+	}
+	b.send("sendMessage", body)
 }

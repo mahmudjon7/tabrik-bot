@@ -19,7 +19,7 @@ hd-grad: https://images.unsplash.com/photo-1785052335641-de7ed4c1bcd7
 hd-mart8: https://images.unsplash.com/photo-1582034721135-c262febea55b
 hd-mart8b: https://images.unsplash.com/photo-1612636007122-fcc768576249
 hd-navruz2: https://images.unsplash.com/photo-1586911264581-b2c2155d2429
-hd-navruz: https://images.unsplash.com/photo-1614888773568-b6ca94359d8d
+hd-navruz: https://images.unsplash.com/photo-1559150180-2467f804f9bf
 hd-newyear2: https://images.unsplash.com/photo-1765232399256-4a52cb9f0bca
 hd-newyear3: https://images.unsplash.com/photo-1608581796221-415be903abdb
 hd-newyear: https://images.unsplash.com/photo-1529973625058-a665431328fb

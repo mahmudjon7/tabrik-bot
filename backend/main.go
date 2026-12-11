@@ -19,6 +19,7 @@ type Config struct {
 	BotMode   string
 	Secret    string
 	MenuText  string
+	AdminIDs  string
 }
 
 func loadEnv(path string) {
@@ -67,6 +68,7 @@ func main() {
 		BotMode:   os.Getenv("BOT_MODE"),
 		Secret:    os.Getenv("WEBHOOK_SECRET"),
 		MenuText:  os.Getenv("MENU_BUTTON_TEXT"),
+		AdminIDs:  os.Getenv("ADMIN_IDS"),
 	}
 	if err := os.MkdirAll(filepath.Join(cfg.DataDir, "uploads"), 0o755); err != nil {
 		log.Fatal(err)
@@ -78,7 +80,11 @@ func main() {
 	}
 
 	bot := NewBot(cfg.BotToken, cfg.PublicURL, store, cfg.BotMode, cfg.Secret, cfg.MenuText)
-	api := &API{cfg: cfg, store: store, bot: bot}
+	admins := parseIDs(cfg.AdminIDs)
+	if bot != nil {
+		bot.admins = admins
+	}
+	api := &API{cfg: cfg, store: store, bot: bot, admins: admins}
 
 	mux := http.NewServeMux()
 	api.Routes(mux)

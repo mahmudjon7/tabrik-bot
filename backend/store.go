@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS rsvps (
   name TEXT NOT NULL, status TEXT NOT NULL, people INTEGER NOT NULL, note TEXT NOT NULL, created INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rsvps_card ON rsvps(card_id);
-`)
+` + usersSchema)
 	return &Store{db: db}, err
 }
 
