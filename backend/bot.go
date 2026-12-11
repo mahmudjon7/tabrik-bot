@@ -1,0 +1,328 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"html"
+	"io"
+	"log"
+	"net/http"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Bot — Telegram Bot API bilan to'g'ridan-to'g'ri ishlaydi (kutubxonasiz, tez).
+// Xabarlar navbat orqali bir nechta goroutine'da yuboriladi: API so'rovi hech qachon kutib qolmaydi.
+type Bot struct {
+	token     string
+	publicURL string
+	store     *Store
+	client    *http.Client
+	mu        sync.RWMutex
+	username  string
+	queue     chan outMsg
+	mode      string // "webhook" yoki "polling"
+	secret    string // webhook so'rovini tekshirish uchun maxfiy kalit
+	menuText  string
+}
+
+const webhookPath = "/tg/webhook"
+
+type outMsg struct {
+	method string
+	body   map[string]any
+}
+
+func NewBot(token, publicURL string, store *Store, mode, secret, menuText string) *Bot {
+	if token == "" {
+		return nil
+	}
+	if mode == "" {
+		mode = "polling"
+		if strings.HasPrefix(publicURL, "https://") {
+			mode = "webhook"
+		}
+	}
+	if secret == "" { // berilmasa tokendan hosil qilinadi (token o'zi chiqib ketmaydi)
+		h := sha256.Sum256([]byte("tabrik-webhook:" + token))
+		secret = hex.EncodeToString(h[:16])
+	}
+	if menuText == "" {
+		menuText = "Tabrik"
+	}
+	b := &Bot{
+		token: token, publicURL: publicURL, store: store, mode: mode, secret: secret, menuText: menuText,
+		client: &http.Client{Timeout: 70 * time.Second},
+		queue:  make(chan outMsg, 1024),
+	}
+	for range 8 {
+		go b.sender()
+	}
+	return b
+}
+
+func (b *Bot) Username() string {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	return b.username
+}
+
+func (b *Bot) https() bool { return strings.HasPrefix(b.publicURL, "https://") }
+
+func (b *Bot) call(method string, body any, out any) error {
+	buf, _ := json.Marshal(body)
+	resp, err := b.client.Post("https://api.telegram.org/bot"+b.token+"/"+method, "application/json", bytes.NewReader(buf))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var r struct {
+		OK          bool            `json:"ok"`
+		Result      json.RawMessage `json:"result"`
+		Description string          `json:"description"`
+		Parameters  struct {
+			RetryAfter int `json:"retry_after"`
+		} `json:"parameters"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		return err
+	}
+	if !r.OK {
+		if r.Parameters.RetryAfter > 0 {
+			return &retryErr{time.Duration(r.Parameters.RetryAfter) * time.Second}
+		}
+		return fmt.Errorf("%s: %s", method, r.Description)
+	}
+	if out != nil {
+		return json.Unmarshal(r.Result, out)
+	}
+	return nil
+}
+
+type retryErr struct{ after time.Duration }
+
+func (e *retryErr) Error() string { return "retry after " + e.after.String() }
+
+func (b *Bot) sender() {
+	for m := range b.queue {
+		for attempt := 0; attempt < 3; attempt++ {
+			err := b.call(m.method, m.body, nil)
+			if re, ok := err.(*retryErr); ok {
+				time.Sleep(re.after)
+				continue
+			}
+			if err != nil {
+				log.Println("bot:", err)
+			}
+			break
+		}
+	}
+}
+
+func (b *Bot) send(method string, body map[string]any) {
+	select {
+	case b.queue <- outMsg{method, body}:
+	default:
+		log.Println("bot: navbat to'lgan, xabar tashlab yuborildi")
+	}
+}
+
+func (b *Bot) appURL(suffix string) string { return b.publicURL + "/" + suffix }
+
+func (b *Bot) webAppKB(label, suffix string) map[string]any {
+	if !b.https() {
+		return nil
+	}
+	return map[string]any{"inline_keyboard": [][]map[string]any{{{"text": label, "web_app": map[string]string{"url": b.appURL(suffix)}}}}}
+}
+
+// Notify — egasiga xabar (nil bot yoki chat bo'lmasa jim o'tadi).
+func (b *Bot) Notify(chat int64, htmlText, button, suffix string) {
+	if b == nil || chat == 0 {
+		return
+	}
+	body := map[string]any{"chat_id": chat, "text": htmlText, "parse_mode": "HTML"}
+	if kb := b.webAppKB(button, suffix); kb != nil {
+		body["reply_markup"] = kb
+	}
+	b.send("sendMessage", body)
+}
+
+type update struct {
+	UpdateID int64 `json:"update_id"`
+	Message  *struct {
+		Chat struct {
+			ID   int64  `json:"id"`
+			Type string `json:"type"`
+		} `json:"chat"`
+		Text string `json:"text"`
+	} `json:"message"`
+	InlineQuery *struct {
+		ID    string `json:"id"`
+		Query string `json:"query"`
+	} `json:"inline_query"`
+}
+
+func (b *Bot) Run() {
+	var me struct {
+		Username string `json:"username"`
+	}
+	for {
+		if err := b.call("getMe", map[string]any{}, &me); err == nil {
+			break
+		} else {
+			log.Println("bot getMe:", err)
+			time.Sleep(5 * time.Second)
+		}
+	}
+	b.mu.Lock()
+	b.username = me.Username
+	b.mu.Unlock()
+	log.Printf("Bot: @%s", me.Username)
+	if b.https() {
+		b.call("setChatMenuButton", map[string]any{"menu_button": map[string]any{"type": "web_app", "text": b.menuText, "web_app": map[string]string{"url": b.appURL("")}}}, nil)
+	}
+	allowed := []string{"message", "inline_query"}
+	if b.mode == "webhook" {
+		url := b.publicURL + webhookPath
+		for {
+			err := b.call("setWebhook", map[string]any{"url": url, "secret_token": b.secret, "allowed_updates": allowed, "max_connections": 80}, nil)
+			if err == nil {
+				log.Printf("Webhook: %s", url)
+				return
+			}
+			log.Println("setWebhook:", err)
+			time.Sleep(10 * time.Second)
+		}
+	}
+
+	b.call("deleteWebhook", map[string]any{"drop_pending_updates": true}, nil)
+	log.Println("Bot: polling rejimi")
+	var offset int64
+	for {
+		var ups []update
+		err := b.call("getUpdates", map[string]any{"offset": offset, "timeout": 50, "allowed_updates": allowed}, &ups)
+		if err != nil {
+			log.Println("getUpdates:", err)
+			time.Sleep(2 * time.Second)
+			continue
+		}
+		for _, u := range ups {
+			offset = u.UpdateID + 1
+			go b.handle(u) // har bir yangilanish alohida — bitta sekin so'rov boshqalarni to'xtatmaydi
+		}
+	}
+}
+
+// Telegram webhook: maxfiy kalit to'g'ri bo'lsa yangilanishni darhol qabul qilib, alohida ishlaymiz.
+func (b *Bot) Webhook(w http.ResponseWriter, r *http.Request) {
+	if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Telegram-Bot-Api-Secret-Token")), []byte(b.secret)) != 1 {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	var u update
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&u); err != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	go b.handle(u)
+	w.WriteHeader(http.StatusOK)
+}
+
+var startRe = regexp.MustCompile(`^/start(?:@\w+)?(?:\s+([cw])_([A-Za-z0-9]{4,12}))?\s*$`)
+
+func (b *Bot) handle(u update) {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Println("bot panic:", r)
+		}
+	}()
+	if q := u.InlineQuery; q != nil {
+		b.inline(q.ID, strings.TrimSpace(q.Query))
+		return
+	}
+	if u.Message == nil || u.Message.Chat.Type != "private" {
+		return
+	}
+	chat := u.Message.Chat.ID
+	m := startRe.FindStringSubmatch(strings.TrimSpace(u.Message.Text))
+	if m != nil && m[2] != "" {
+		c, err := b.store.Card(m[2])
+		if err != nil {
+			b.send("sendMessage", map[string]any{"chat_id": chat, "text": "Bu tabrik topilmadi yoki o'chirilgan 😔"})
+			return
+		}
+		d := c.Data
+		var text, label, suffix string
+		switch {
+		case m[1] == "w":
+			text = fmt.Sprintf("🎈 <b>%s</b> <b>%s</b> uchun tabrik tayyorlayapti.\n\nUnga o'z tilagingizni qo'shing — u sharlarni yorib, hammasini o'qiydi!", esc(or(d.From, "Do'stingiz")), esc(d.To))
+			label, suffix = "✍️ Tilak qo'shish", "?w="+c.ID
+		case c.Kind == "wedding":
+			text = fmt.Sprintf("💌 Sizni to'yga taklif qilishdi!\n\n<b>%s & %s</b>\n\nTaklifnomani ochib, kelish-kelmasligingizni bildiring.", esc(d.Groom), esc(d.Bride))
+			label, suffix = "💌 Taklifnomani ochish", "?c="+c.ID
+		default:
+			text = fmt.Sprintf("🎁 <b>%s</b>, sizga tabrik keldi!\n\n<b>%s</b> siz uchun maxsus tabrik tayyorladi. Ochib ko'ring — ichida sizni ajablantiradigan narsalar bor ✨", esc(or(d.To, "Sizga")), esc(or(d.From, "Kimdir")))
+			label, suffix = "🎁 Tabrikni ochish", "?c="+c.ID
+		}
+		body := map[string]any{"chat_id": chat, "text": text, "parse_mode": "HTML"}
+		if kb := b.webAppKB(label, suffix); kb != nil {
+			body["reply_markup"] = kb
+		}
+		b.send("sendMessage", body)
+		return
+	}
+	if m != nil || u.Message.Text != "" {
+		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>Tabrik</b> — sevimli insonlaringiz uchun interaktiv tabriklar.\n\n" +
+			"🎂 Tug'ilgan kun: sham puflash, sovg'a, sharlardagi tilaklar\n" +
+			"💍 To'y taklifnomasi: kunlar sanog'i, xarita, mehmonlar ro'yxati\n" +
+			"🎉 Bayramlar: Navro'z, Hayit, 8-mart, Yangi yil va boshqalar\n\n" +
+			"Hammasi bepul. Boshlash uchun tugmani bosing 👇"}
+		if kb := b.webAppKB("🎁 Tabrik tayyorlash", ""); kb != nil {
+			body["reply_markup"] = kb
+		}
+		b.send("sendMessage", body)
+	}
+}
+
+var idRe = regexp.MustCompile(`^[A-Za-z0-9]{4,12}$`)
+
+// Inline rejim: ilovadagi «Yuborish» tugmasi chat tanlatadi va shu tabrikni joylaydi.
+func (b *Bot) inline(queryID, id string) {
+	results := []map[string]any{}
+	if idRe.MatchString(id) && b.Username() != "" {
+		if c, err := b.store.Card(id); err == nil {
+			d := c.Data
+			title, msg, btn := "🎂 Tabrik: "+or(d.To, "do'stingiz"),
+				fmt.Sprintf("🎁 <b>%s</b>, sizga tabrik keldi!\n\nOchish uchun pastdagi tugmani bosing 👇", esc(or(d.To, ""))), "🎁 Tabrikni ochish"
+			if c.Kind == "wedding" {
+				title = "💍 Taklifnoma: " + d.Groom + " & " + d.Bride
+				msg = fmt.Sprintf("💌 <b>To'y taklifnomasi</b>\n\n<b>%s & %s</b> sizni to'yga taklif qiladi.", esc(d.Groom), esc(d.Bride))
+				btn = "💌 Taklifnomani ochish"
+			} else if c.Kind == "holiday" {
+				title = "🎉 Bayram tabrigi: " + or(d.To, "do'stingiz")
+			}
+			results = append(results, map[string]any{
+				"type": "article", "id": c.ID, "title": title, "description": "Bosib yuboring",
+				"input_message_content": map[string]any{"message_text": msg, "parse_mode": "HTML"},
+				"reply_markup":          map[string]any{"inline_keyboard": [][]map[string]any{{{"text": btn, "url": "https://t.me/" + b.Username() + "?start=c_" + c.ID}}}},
+			})
+		}
+	}
+	b.send("answerInlineQuery", map[string]any{"inline_query_id": queryID, "results": results, "cache_time": 5, "is_personal": true})
+}
+
+func esc(s string) string { return html.EscapeString(s) }
+
+func or(a, b string) string {
+	if strings.TrimSpace(a) != "" {
+		return a
+	}
+	return b
+}

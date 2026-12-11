@@ -1,0 +1,20 @@
+# Tabrik — tabrik.gamemasters.uz. Caddy (Qabul compose'idagi) shu tarmoq orqali tabrik:3300 ga uzatadi.
+# Hamma sozlamalar .env faylida (namuna: .env.example).
+name: tabrik
+
+services:
+  tabrik:
+    build: .
+    image: tabrik:latest
+    env_file: ./.env
+    volumes:
+      - ./data:/app/data   # baza va yuklangan rasmlar — konteyner almashsa ham saqlanadi
+    restart: unless-stopped
+    networks:
+      qabul:
+        aliases: [tabrik]
+
+networks:
+  qabul:
+    external: true
+    name: ${PROXY_NETWORK:-qabul_default}
