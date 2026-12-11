@@ -167,6 +167,17 @@ func (b *Bot) webAppKB(label, suffix string) map[string]any {
 	return map[string]any{"inline_keyboard": [][]map[string]any{{{"text": label, "web_app": map[string]string{"url": b.appURL(suffix)}}}}}
 }
 
+// Tabrikni ochish + "Siz ham tabrik yozing" (ikkalasi ham Mini App'ni darhol ochadi)
+func (b *Bot) cardKB(label, suffix string) map[string]any {
+	if !b.https() {
+		return nil
+	}
+	return map[string]any{"inline_keyboard": [][]map[string]any{
+		{{"text": label, "web_app": map[string]string{"url": b.appURL(suffix)}}},
+		{{"text": "✍️ Siz ham tabrik yozing", "web_app": map[string]string{"url": b.appURL("")}}},
+	}}
+}
+
 // Notify — egasiga xabar (nil bot yoki chat bo'lmasa jim o'tadi).
 func (b *Bot) Notify(chat int64, htmlText, button, suffix string) {
 	if b == nil || chat == 0 {
@@ -305,7 +316,16 @@ func (b *Bot) handle(u update) {
 			label, suffix = "🎁 Tabrikni ochish", "?c="+c.ID
 		}
 		body := map[string]any{"chat_id": chat, "text": text, "parse_mode": "HTML"}
-		if kb := b.webAppKB(label, suffix); kb != nil {
+		if kb := b.cardKB(label, suffix); kb != nil {
+			body["reply_markup"] = kb
+		}
+		b.send("sendMessage", body)
+		return
+	}
+	// "Siz ham tabrik yozing" havolasidan kelganlar: qisqa xabar, bitta bosishda ilova ochiladi
+	if strings.HasPrefix(strings.TrimSpace(u.Message.Text), "/start new") {
+		body := map[string]any{"chat_id": chat, "text": "✍️ Yaqiningiz uchun tabrik tayyorlang — pastdagi tugmani bosing 👇"}
+		if kb := b.webAppKB("🎁 Tabrik tayyorlash", ""); kb != nil {
 			body["reply_markup"] = kb
 		}
 		b.send("sendMessage", body)
