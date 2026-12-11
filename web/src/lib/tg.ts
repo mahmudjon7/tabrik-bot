@@ -17,6 +17,7 @@ type TgWebApp = {
   openTelegramLink: (url: string) => void;
   openLink: (url: string) => void;
   switchInlineQuery?: (q: string, types?: string[]) => void;
+  shareMessage?: (id: string, cb?: (sent: boolean) => void) => void;
   showConfirm?: (msg: string, cb: (ok: boolean) => void) => void;
   BackButton?: { show: () => void; hide: () => void; onClick: (f: () => void) => void; offClick: (f: () => void) => void };
   HapticFeedback?: {

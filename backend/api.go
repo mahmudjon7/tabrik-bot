@@ -39,6 +39,7 @@ func (a *API) isAdmin(me *Me) bool { return me != nil && me.Chat != 0 && a.admin
 func (a *API) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/config", a.config)
 	mux.HandleFunc("GET /api/admin/stats", a.adminStats)
+	mux.HandleFunc("POST /api/cards/{id}/prepare", a.prepare)
 	mux.HandleFunc("POST /api/cards", a.saveCard)
 	mux.HandleFunc("GET /api/cards/{id}", a.getCard)
 	mux.HandleFunc("DELETE /api/cards/{id}", a.deleteCard)
@@ -468,4 +469,25 @@ func (a *API) my(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	writeJSON(w, 200, out)
+}
+
+// Telegram shareMessage uchun tayyor xabar (rasmli karta)
+func (a *API) prepare(w http.ResponseWriter, r *http.Request) {
+	me := a.whoAmI(r)
+	if me == nil || me.Chat == 0 || a.bot == nil {
+		fail(w, 400, "telegram kerak")
+		return
+	}
+	c, err := a.store.Card(r.PathValue("id"))
+	if err != nil {
+		fail(w, 404, "topilmadi")
+		return
+	}
+	id, err := a.bot.Prepare(me.Chat, c)
+	if err != nil {
+		log.Println("prepare:", err)
+		fail(w, 502, "telegram xatosi")
+		return
+	}
+	writeJSON(w, 200, map[string]string{"id": id})
 }

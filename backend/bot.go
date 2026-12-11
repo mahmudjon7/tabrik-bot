@@ -351,36 +351,52 @@ func (b *Bot) openURL(prefix, id string) string {
 	return "https://t.me/" + b.Username() + "?start=" + prefix + "_" + id
 }
 
-// Inline javob: Kudos'dagidek rasmli karta + "Tabrikni ochish" tugmasi.
+// Tabrik kartasi (rasm + matn + "ochish" tugmasi) — inline javob ham, shareMessage ham shuni ishlatadi.
+func (b *Bot) cardResult(c *Card) map[string]any {
+	d := c.Data
+	to, from := esc(or(d.To, "Do'stim")), esc(or(d.From, "do'stingiz"))
+	title := "Tug'ilgan kun tabrigi: " + or(d.To, "do'stingiz")
+	caption := fmt.Sprintf("🎂 <b>%s</b>, sizga <b>%s</b>dan tug'ilgan kun tabrigi bor!\n\n🎁 Ochish uchun pastdagi tugmani bosing:", to, from)
+	btn := "🎁 Tabrikni ochish"
+	switch c.Kind {
+	case "wedding":
+		title = "To'y taklifnomasi: " + d.Groom + " & " + d.Bride
+		caption = fmt.Sprintf("💍 <b>%s & %s</b> sizni to'yga taklif qiladi!\n\n💌 Taklifnomani ochib, kelish-kelmasligingizni bildiring:", esc(d.Groom), esc(d.Bride))
+		btn = "💌 Taklifnomani ochish"
+	case "holiday":
+		hn := or(holidayName[d.Sub], "bayram")
+		title = hn + " tabrigi: " + or(d.To, "do'stingiz")
+		caption = fmt.Sprintf("🎉 <b>%s</b>, sizga <b>%s</b>dan %s tabrigi bor!\n\n🎁 Ochish uchun pastdagi tugmani bosing:", to, from, esc(hn))
+	}
+	return map[string]any{
+		"type": "photo", "id": c.ID, "photo_url": b.publicURL + "/cover/" + c.Theme + ".jpg", "thumbnail_url": b.publicURL + "/cover/" + c.Theme + ".thumb.jpg",
+		"photo_width": 1200, "photo_height": 630, "title": title, "description": "Bosib yuboring",
+		"caption": caption, "parse_mode": "HTML",
+		"reply_markup": map[string]any{"inline_keyboard": [][]map[string]any{{{"text": btn, "url": b.openURL("c", c.ID)}}}},
+	}
+}
+
+// Inline javob (BotFather'da /setinline yoqilgan bo'lsa)
 func (b *Bot) inline(queryID, id string) {
 	results := []map[string]any{}
 	if idRe.MatchString(id) && b.Username() != "" {
 		if c, err := b.store.Card(id); err == nil {
-			d := c.Data
-			to, from := esc(or(d.To, "Do'stim")), esc(or(d.From, "do'stingiz"))
-			title := "Tug'ilgan kun tabrigi: " + or(d.To, "do'stingiz")
-			caption := fmt.Sprintf("🎂 <b>%s</b>, sizga <b>%s</b>dan tug'ilgan kun tabrigi bor!\n\n🎁 Ochish uchun pastdagi tugmani bosing:", to, from)
-			btn := "🎁 Tabrikni ochish"
-			switch c.Kind {
-			case "wedding":
-				title = "To'y taklifnomasi: " + d.Groom + " & " + d.Bride
-				caption = fmt.Sprintf("💍 <b>%s & %s</b> sizni to'yga taklif qiladi!\n\n💌 Taklifnomani ochib, kelish-kelmasligingizni bildiring:", esc(d.Groom), esc(d.Bride))
-				btn = "💌 Taklifnomani ochish"
-			case "holiday":
-				hn := or(holidayName[d.Sub], "bayram")
-				title = hn + " tabrigi: " + or(d.To, "do'stingiz")
-				caption = fmt.Sprintf("🎉 <b>%s</b>, sizga <b>%s</b>dan %s tabrigi bor!\n\n🎁 Ochish uchun pastdagi tugmani bosing:", to, from, esc(hn))
-			}
-			cover := b.publicURL + "/cover/" + c.Theme + ".jpg"
-			results = append(results, map[string]any{
-				"type": "photo", "id": c.ID, "photo_url": cover, "thumbnail_url": b.publicURL + "/cover/" + c.Theme + ".thumb.jpg",
-				"photo_width": 1200, "photo_height": 630, "title": title, "description": "Bosib yuboring",
-				"caption": caption, "parse_mode": "HTML",
-				"reply_markup": map[string]any{"inline_keyboard": [][]map[string]any{{{"text": btn, "url": b.openURL("c", c.ID)}}}},
-			})
+			results = append(results, b.cardResult(c))
 		}
 	}
 	b.send("answerInlineQuery", map[string]any{"inline_query_id": queryID, "results": results, "cache_time": 5, "is_personal": true})
+}
+
+// Mini App'dagi "Yuborish" uchun: Telegram'ning shareMessage oynasi ochiladi (inline rejimsiz ham ishlaydi).
+func (b *Bot) Prepare(userID int64, c *Card) (string, error) {
+	var out struct {
+		ID string `json:"id"`
+	}
+	err := b.call("savePreparedInlineMessage", map[string]any{
+		"user_id": userID, "result": b.cardResult(c),
+		"allow_user_chats": true, "allow_group_chats": true, "allow_channel_chats": true, "allow_bot_chats": false,
+	}, &out)
+	return out.ID, err
 }
 
 func esc(s string) string { return html.EscapeString(s) }

@@ -46,6 +46,7 @@ export const api = {
   wish: (id: string, b: { name: string; text: string }) => req('POST', `/api/cards/${id}/wish`, b),
   rsvp: (id: string, b: { name: string; status: 'yes' | 'no'; people: number; note: string }) => req('POST', `/api/cards/${id}/rsvp`, b),
   my: () => req<MyItem[]>('GET', '/api/my'),
+  prepare: (id: string) => req<{ id: string }>('POST', `/api/cards/${id}/prepare`),
 };
 
 let cfgP: Promise<{ bot: string; direct?: boolean }> | null = null;

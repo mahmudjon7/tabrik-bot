@@ -7,6 +7,14 @@ import type { Kind } from '../data/themes';
 
 export async function shareCard(id: string, kind: Kind, mode: 'c' | 'w' = 'c') {
   haptic.tap();
+  // 1) Telegram shareMessage: rasmli karta, chat tanlash oynasi (inline rejimsiz ham ishlaydi)
+  if (mode === 'c' && tg?.shareMessage && tg.isVersionAtLeast?.('8.0')) {
+    try {
+      const { id: pid } = await api.prepare(id);
+      tg.shareMessage(pid);
+      return;
+    } catch { /* pastdagi usullarga o'tamiz */ }
+  }
   const cfg = await api.config().catch(() => ({ bot: '', inline: false }));
   // Inline rejim yoqilgan bo'lsa — foydalanuvchi chatni tanlaydi, tabrik tugmasi bilan joylanadi.
   // Aks holda oddiy Telegram "ulashish" oynasi (havola bilan).
