@@ -36,7 +36,7 @@ export type AdminStats = {
 };
 
 export const api = {
-  config: () => req<{ bot: string; inline?: boolean; admin?: boolean }>('GET', '/api/config'),
+  config: () => req<{ bot: string; inline?: boolean; direct?: boolean; admin?: boolean }>('GET', '/api/config'),
   adminStats: () => req<AdminStats>('GET', '/api/admin/stats'),
   save: (b: { id?: string; kind: Kind; theme: string; data: CardData }) => req<{ id: string }>('POST', '/api/cards', b),
   card: (id: string) => req<Card>('GET', `/api/cards/${id}`),
@@ -48,12 +48,15 @@ export const api = {
   my: () => req<MyItem[]>('GET', '/api/my'),
 };
 
-let botName: Promise<string> | null = null;
-export const getBot = () => (botName ??= api.config().then((c) => c.bot || '').catch(() => ''));
+let cfgP: Promise<{ bot: string; direct?: boolean }> | null = null;
+const cfg = () => (cfgP ??= api.config().catch(() => ({ bot: '', direct: false })));
+export const getBot = () => cfg().then((c) => c.bot || '');
 
+// Botda asosiy Mini App sozlangan bo'lsa (direct) — havola ilovani to'g'ridan-to'g'ri ochadi
 export async function cardLink(id: string, mode: 'c' | 'w' = 'c') {
-  const bot = await getBot();
-  return bot ? `https://t.me/${bot}?start=${mode}_${id}` : `${location.origin}/?${mode}=${id}`;
+  const { bot, direct } = await cfg();
+  if (!bot) return `${location.origin}/?${mode}=${id}`;
+  return `https://t.me/${bot}?${direct ? 'startapp' : 'start'}=${mode}_${id}`;
 }
 
 // Rasmni brauzerda kichraytirib JPEG qilamiz (tez yuklanadi)

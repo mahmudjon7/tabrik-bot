@@ -31,6 +31,7 @@ type Bot struct {
 	secret    string // webhook so'rovini tekshirish uchun maxfiy kalit
 	menuText  string
 	inlineOK  bool      // BotFather'da /setinline yoqilganmi
+	hasMain   bool      // BotFather'da asosiy Mini App sozlanganmi (startapp havolasi ishlaydi)
 	inlineAt  time.Time // oxirgi tekshiruv vaqti
 	admins    map[int64]bool
 }
@@ -85,13 +86,14 @@ func (b *Bot) Inline() bool {
 		return v
 	}
 	var me struct {
-		Inline bool `json:"supports_inline_queries"`
+		Inline  bool `json:"supports_inline_queries"`
+		HasMain bool `json:"has_main_web_app"`
 	}
 	if err := b.call("getMe", map[string]any{}, &me); err != nil {
 		return v
 	}
 	b.mu.Lock()
-	b.inlineOK, b.inlineAt = me.Inline, time.Now()
+	b.inlineOK, b.hasMain, b.inlineAt = me.Inline, me.HasMain, time.Now()
 	b.mu.Unlock()
 	return me.Inline
 }
@@ -325,24 +327,56 @@ func (b *Bot) handle(u update) {
 var idRe = regexp.MustCompile(`^[A-Za-z0-9]{4,12}$`)
 
 // Inline rejim: ilovadagi «Yuborish» tugmasi chat tanlatadi va shu tabrikni joylaydi.
+var holidayName = map[string]string{
+	"navruz": "Navro'z", "ramazon": "Ramazon hayiti", "qurbon": "Qurbon hayiti", "mart8": "8-mart", "yangiyil": "Yangi yil",
+	"bitiruv": "bitiruv", "chaqaloq": "chaqaloq", "ustoz": "Ustozlar kuni", "mustaqillik": "Mustaqillik kuni",
+}
+
+func (b *Bot) HasMain() bool {
+	b.Inline()
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	return b.hasMain
+}
+
+// Tabrikni ochish havolasi: botda asosiy Mini App sozlangan bo'lsa — to'g'ridan-to'g'ri ilova ochiladi.
+func (b *Bot) openURL(prefix, id string) string {
+	b.Inline() // getMe ma'lumotini yangilab turadi
+	b.mu.RLock()
+	direct := b.hasMain
+	b.mu.RUnlock()
+	if direct {
+		return "https://t.me/" + b.Username() + "?startapp=" + prefix + "_" + id
+	}
+	return "https://t.me/" + b.Username() + "?start=" + prefix + "_" + id
+}
+
+// Inline javob: Kudos'dagidek rasmli karta + "Tabrikni ochish" tugmasi.
 func (b *Bot) inline(queryID, id string) {
 	results := []map[string]any{}
 	if idRe.MatchString(id) && b.Username() != "" {
 		if c, err := b.store.Card(id); err == nil {
 			d := c.Data
-			title, msg, btn := "🎂 Tabrik: "+or(d.To, "do'stingiz"),
-				fmt.Sprintf("🎁 <b>%s</b>, sizga tabrik keldi!\n\nOchish uchun pastdagi tugmani bosing 👇", esc(or(d.To, ""))), "🎁 Tabrikni ochish"
-			if c.Kind == "wedding" {
-				title = "💍 Taklifnoma: " + d.Groom + " & " + d.Bride
-				msg = fmt.Sprintf("💌 <b>To'y taklifnomasi</b>\n\n<b>%s & %s</b> sizni to'yga taklif qiladi.", esc(d.Groom), esc(d.Bride))
+			to, from := esc(or(d.To, "Do'stim")), esc(or(d.From, "do'stingiz"))
+			title := "Tug'ilgan kun tabrigi: " + or(d.To, "do'stingiz")
+			caption := fmt.Sprintf("🎂 <b>%s</b>, sizga <b>%s</b>dan tug'ilgan kun tabrigi bor!\n\n🎁 Ochish uchun pastdagi tugmani bosing:", to, from)
+			btn := "🎁 Tabrikni ochish"
+			switch c.Kind {
+			case "wedding":
+				title = "To'y taklifnomasi: " + d.Groom + " & " + d.Bride
+				caption = fmt.Sprintf("💍 <b>%s & %s</b> sizni to'yga taklif qiladi!\n\n💌 Taklifnomani ochib, kelish-kelmasligingizni bildiring:", esc(d.Groom), esc(d.Bride))
 				btn = "💌 Taklifnomani ochish"
-			} else if c.Kind == "holiday" {
-				title = "🎉 Bayram tabrigi: " + or(d.To, "do'stingiz")
+			case "holiday":
+				hn := or(holidayName[d.Sub], "bayram")
+				title = hn + " tabrigi: " + or(d.To, "do'stingiz")
+				caption = fmt.Sprintf("🎉 <b>%s</b>, sizga <b>%s</b>dan %s tabrigi bor!\n\n🎁 Ochish uchun pastdagi tugmani bosing:", to, from, esc(hn))
 			}
+			cover := b.publicURL + "/cover/" + c.Theme + ".jpg"
 			results = append(results, map[string]any{
-				"type": "article", "id": c.ID, "title": title, "description": "Bosib yuboring",
-				"input_message_content": map[string]any{"message_text": msg, "parse_mode": "HTML"},
-				"reply_markup":          map[string]any{"inline_keyboard": [][]map[string]any{{{"text": btn, "url": "https://t.me/" + b.Username() + "?start=c_" + c.ID}}}},
+				"type": "photo", "id": c.ID, "photo_url": cover, "thumbnail_url": b.publicURL + "/cover/" + c.Theme + ".thumb.jpg",
+				"photo_width": 1200, "photo_height": 630, "title": title, "description": "Bosib yuboring",
+				"caption": caption, "parse_mode": "HTML",
+				"reply_markup": map[string]any{"inline_keyboard": [][]map[string]any{{{"text": btn, "url": b.openURL("c", c.ID)}}}},
 			})
 		}
 	}

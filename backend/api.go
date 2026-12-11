@@ -222,11 +222,11 @@ func (a *API) loadCard(w http.ResponseWriter, r *http.Request) *Card {
 // ---------- marshrutlar ----------
 
 func (a *API) config(w http.ResponseWriter, r *http.Request) {
-	username, inline := "", false
+	username, inline, direct := "", false, false
 	if a.bot != nil {
-		username, inline = a.bot.Username(), a.bot.Inline()
+		username, inline, direct = a.bot.Username(), a.bot.Inline(), a.bot.HasMain()
 	}
-	writeJSON(w, 200, map[string]any{"bot": username, "inline": inline, "admin": a.isAdmin(a.whoAmI(r))})
+	writeJSON(w, 200, map[string]any{"bot": username, "inline": inline, "direct": direct, "admin": a.isAdmin(a.whoAmI(r))})
 }
 
 // Admin panel: faqat .env dagi ADMIN_IDS ro'yxatidagi Telegram foydalanuvchilar uchun.
