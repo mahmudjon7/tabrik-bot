@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { useFX } from '../components/Stage';
 import { haptic, myName, openLink } from '../lib/tg';
 import { api } from '../lib/api';
+import { links, parseCoords } from '../lib/geo';
 import { NextBtn, Title, type SceneProps } from './common';
 import { Sticker } from '../components/Sticker';
 
@@ -96,17 +97,32 @@ function downloadICS(d: SceneProps['card']['data']) {
 
 export function Venue({ card, next }: SceneProps) {
   const d = card.data;
-  const query = encodeURIComponent([d.venue, d.address].filter(Boolean).join(', '));
+  const q = [d.venue, d.address].filter(Boolean).join(', ');
+  const pt = parseCoords(d.map);
+  const go = (url: string) => { haptic.tap(); openLink(url); };
   return (
     <div className="scene center">
       <Title small="Manzil">{d.venue || 'To\'yxona'}</Title>
       <motion.div className="paper-card venue-card" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
-        <div className="venue-pin"><Fa icon={I.faLocationDot} /></div>
+        {pt ? <iframe className="map-mini" src={links.embed(pt)} title="Xarita" loading="lazy" /> : <div className="venue-pin"><Fa icon={I.faLocationDot} /></div>}
         {d.address && <p>{d.address}</p>}
         <div className="venue-btns">
-          {d.map && <button className="btn primary" onClick={() => openLink(d.map!)}><Fa icon={I.faMapLocationDot} /> Xaritada ochish</button>}
-          <button className="btn light" onClick={() => openLink(`https://yandex.uz/maps/?text=${query}`)}>Yandex xarita</button>
-          <button className="btn light" onClick={() => openLink(`https://www.google.com/maps/search/?api=1&query=${query}`)}>Google xarita</button>
+          {pt ? (
+            <>
+              <button className="btn primary" onClick={() => go(links.yandexRoute(pt))}><Fa icon={I.faDiamondTurnRight} /> Yo'l ko'rsatish (Yandex)</button>
+              <button className="btn light" onClick={() => go(links.googleRoute(pt))}><Fa icon={I.faDiamondTurnRight} /> Google xaritada yo'l</button>
+            </>
+          ) : d.map ? (
+            <>
+              <button className="btn primary" onClick={() => go(d.map!)}><Fa icon={I.faMapLocationDot} /> Xaritada ochish</button>
+              {q && <button className="btn light" onClick={() => go(links.googleSearch(q))}>Google xaritada qidirish</button>}
+            </>
+          ) : (
+            <>
+              <button className="btn primary" onClick={() => go(links.yandexSearch(q))}><Fa icon={I.faMapLocationDot} /> Yandex xaritada ochish</button>
+              <button className="btn light" onClick={() => go(links.googleSearch(q))}>Google xaritada ochish</button>
+            </>
+          )}
         </div>
       </motion.div>
       <NextBtn onClick={next} />

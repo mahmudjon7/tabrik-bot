@@ -4,7 +4,8 @@ import { motion } from 'motion/react';
 import { HOLIDAYS, KINDS, SCENES, TEXTS, WISH_CHIPS, themeBg, themeById, themesFor, type Kind, type Theme } from '../data/themes';
 import { TRACKS, play, stop, isPlaying } from '../lib/music';
 import { api, compressImage, type CardData } from '../lib/api';
-import { haptic, myName } from '../lib/tg';
+import { haptic, myName, openLink } from '../lib/tg';
+import { coordLink, currentLocation, isUrl, links, parseCoords } from '../lib/geo';
 import { Deco } from '../components/Deco';
 import { Viewer } from './Viewer';
 import { Share } from './Share';
@@ -109,6 +110,59 @@ function Field({ label, children, hint }: { label: string; children: React.React
   );
 }
 
+// To'yxona joylashuvi: GPS, Yandex/Google'dan topish yoki havola qo'yish
+function MapPicker({ data, set }: { data: CardData; set: SetFn }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [paste, setPaste] = useState(!!data.map && !parseCoords(data.map));
+  const pt = parseCoords(data.map);
+  const q = [data.venue, data.address].filter(Boolean).join(', ');
+  const here = async () => {
+    haptic.tap();
+    setErr(''); setBusy(true);
+    try { set('map', coordLink(await currentLocation())); haptic.ok(); setPaste(false); }
+    catch (e) { setErr(e instanceof Error ? e.message : 'Joylashuvni aniqlab bo\'lmadi'); }
+    finally { setBusy(false); }
+  };
+  const bad = !!data.map && !pt && !isUrl(data.map);
+  return (
+    <div className="field">
+      <span className="lbl">To'yxona xaritada (ixtiyoriy)</span>
+      {data.map ? (
+        <div className="map-set">
+          {pt && <iframe className="map-mini" src={links.embed(pt)} title="Xarita" loading="lazy" />}
+          <div className="map-set-row">
+            <span className={bad ? 'map-bad' : 'map-ok'}><Fa icon={bad ? I.faTriangleExclamation : I.faCircleCheck} /> {bad ? 'Havola noto\'g\'ri ko\'rinadi' : pt ? 'Joylashuv belgilandi' : 'Xarita havolasi qo\'shildi'}</span>
+            <button type="button" className="link-btn" onClick={() => openLink(pt ? links.yandex(pt) : data.map!)}><Fa icon={I.faEye} /> Tekshirish</button>
+            <button type="button" className="link-btn danger" onClick={() => { set('map', ''); setPaste(false); }}><Fa icon={I.faXmark} /> O'chirish</button>
+          </div>
+          <span className="fhint">Mehmonlar shu nuqtaga Yandex yoki Google xarita orqali yo'l topadi.</span>
+        </div>
+      ) : (
+        <div className="map-pick">
+          <button type="button" className="map-opt main" onClick={here} disabled={busy}>
+            <Fa icon={busy ? I.faSpinner : I.faLocationCrosshairs} spin={busy} />
+            <span><b>Hozir turgan joyim</b><small>To'yxonada bo'lsangiz, bir bosishda belgilanadi</small></span>
+          </button>
+          <div className="map-or">yoki xaritadan topib, havolasini qo'ying</div>
+          <div className="row2">
+            <button type="button" className="map-opt" onClick={() => openLink(q ? links.yandexSearch(q) : 'https://yandex.uz/maps/')}><Fa icon={I.faMapLocationDot} /><span><b>Yandex xarita</b></span></button>
+            <button type="button" className="map-opt" onClick={() => openLink(q ? links.googleSearch(q) : 'https://www.google.com/maps')}><Fa icon={I.faMapLocationDot} /><span><b>Google xarita</b></span></button>
+          </div>
+          {!paste && <button type="button" className="link-btn" onClick={() => setPaste(true)}><Fa icon={I.faLink} /> Havolani qo'yish</button>}
+        </div>
+      )}
+      {(paste || bad) && (
+        <>
+          <input value={data.map} onChange={(e) => set('map', e.target.value.trim())} placeholder="https://yandex.uz/maps/... yoki 41.31, 69.24" />
+          {!data.map && <span className="fhint">Xaritada joyni bosing → «Ulashish» → «Nusxalash», so'ng shu yerga qo'ying.</span>}
+        </>
+      )}
+      {err && <span className="map-bad">{err}</span>}
+    </div>
+  );
+}
+
 function InfoStep({ kind, sub, data, set }: { kind: Kind; sub: string; data: CardData; set: SetFn }) {
   const pool = kind === 'wedding' ? TEXTS.wedding : kind === 'holiday' ? TEXTS.holiday[sub] || [] : TEXTS.birthday;
   const another = () => {
@@ -134,7 +188,7 @@ function InfoStep({ kind, sub, data, set }: { kind: Kind; sub: string; data: Car
         <Field label="Sana va vaqt"><input type="datetime-local" value={data.date} onChange={(e) => set('date', e.target.value)} /></Field>
         <Field label="To'yxona"><input value={data.venue} onChange={(e) => set('venue', e.target.value)} placeholder="«Oqsaroy» to'yxonasi" maxLength={120} /></Field>
         <Field label="Manzil"><input value={data.address} onChange={(e) => set('address', e.target.value)} placeholder="Andijon sh., Bobur shoh ko'chasi, 12" maxLength={200} /></Field>
-        <Field label="Xarita havolasi (ixtiyoriy)" hint="Yandex yoki Google xaritadan «Ulashish» havolasi"><input value={data.map} onChange={(e) => set('map', e.target.value)} placeholder="https://yandex.uz/maps/..." /></Field>
+        <MapPicker data={data} set={set} />
         <Field label="Taklif matni">
           <textarea rows={4} value={data.text} onChange={(e) => set('text', e.target.value)} maxLength={1200} />
           <button type="button" className="link-btn" onClick={another}><Fa icon={I.faRotate} /> Boshqa matn</button>

@@ -529,3 +529,27 @@ img.sticker.env-letter-inner, .fa-st.env-letter-inner { max-width: none; }
 .au-meta { align-items: flex-end; flex-shrink: 0; }
 .au-meta span { font-size: 13px; font-weight: 700; display: flex; gap: 5px; align-items: center; }
 @media (min-width: 760px) { .admin { max-width: 980px; } .admin-tiles { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---------- Xarita tanlash ---------- */
+.map-pick { display: flex; flex-direction: column; gap: 10px; }
+.map-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border-radius: 16px; background: #fff; border: 1.5px solid #eadfcd; text-align: left; color: var(--ink, #2a2233); transition: transform .12s, border-color .2s; }
+.map-opt:active { transform: scale(.98); }
+.map-opt:disabled { opacity: .7; }
+.map-opt > .svg-inline--fa { font-size: 20px; color: var(--brand); flex: none; }
+.map-opt span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.map-opt b { font-size: 14.5px; }
+.map-opt small { font-size: 12px; color: #9a8f86; }
+.map-opt.main { background: linear-gradient(135deg, var(--brand), var(--brand2)); border: 0; color: #fff; box-shadow: 0 8px 22px -10px rgba(179, 38, 74, .7); }
+.map-opt.main > .svg-inline--fa, .map-opt.main small { color: #fff; }
+.map-opt.main small { opacity: .85; }
+.map-or { text-align: center; font-size: 12.5px; color: #9a8f86; display: flex; align-items: center; gap: 8px; }
+.map-or::before, .map-or::after { content: ''; flex: 1; height: 1px; background: #eadfcd; }
+.map-set { display: flex; flex-direction: column; gap: 8px; }
+.map-set-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.map-set-row .link-btn { padding: 2px 0; }
+.link-btn.danger { color: #c0392b; }
+.map-ok { color: #1e8e5a; font-weight: 700; font-size: 13.5px; margin-right: auto; }
+.map-bad { color: #c0392b; font-weight: 600; font-size: 13px; }
+.map-set-row .map-bad { margin-right: auto; }
+.map-mini { width: 100%; height: 170px; border: 0; border-radius: 16px; background: #eee5d6; display: block; pointer-events: none; }
+.venue-card .map-mini { height: 190px; }
