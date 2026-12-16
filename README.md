@@ -6,6 +6,9 @@ Interaktiv tug'ilgan kun, to'y va bayram tabriklari (Telegram Mini App).
 - `web/` — React + TypeScript + Vite, animatsiyalar `motion`
 - `web/public/emoji/` — 3D stikerlar: Microsoft Fluent Emoji (MIT litsenziya)
 
+- `web/src/app`, `components`, `lib` — BlissDay sayti (1:1 nusxa); `web/src/shims` — Next.js o'rnini bosuvchi fayllar
+- `web/src/legacy` — eski tabriklar, egasining sahifasi (`/?my=all`) va admin panel (`/?admin=1`)
+
 ## Ishga tushirish
 
 ```

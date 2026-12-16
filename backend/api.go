@@ -48,6 +48,8 @@ func (a *API) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/cards/{id}/wish", a.wish)
 	mux.HandleFunc("POST /api/cards/{id}/rsvp", a.rsvp)
 	mux.HandleFunc("GET /api/my", a.my)
+	mux.HandleFunc("POST /api/upload", a.upload)
+	mux.HandleFunc("POST /api/feedback", a.feedback)
 }
 
 // ---------- yordamchilar ----------
@@ -122,6 +124,9 @@ func checkInitData(init, token string) (TgUser, bool) {
 }
 
 func who(d CardData) string {
+	if d.Invite != nil {
+		return or(d.Invite.Names, "Taklifnoma")
+	}
 	if d.To != "" {
 		return d.To
 	}
@@ -137,7 +142,7 @@ func who(d CardData) string {
 	return "Kimdir"
 }
 
-var kinds = map[string]bool{"birthday": true, "wedding": true, "holiday": true}
+var kinds = map[string]bool{"birthday": true, "wedding": true, "holiday": true, "invite": true}
 
 func cleanList(in []string, each, max int) []string {
 	out := []string{}
@@ -172,6 +177,8 @@ func cleanData(d CardData) CardData {
 		d.Map = ""
 	}
 	d.Map = clip(d.Map, 400)
+	d.Invite = cleanInvite(d.Invite)
+	d.Cover = cleanPhoto(d.Cover)
 	return d
 }
 
@@ -264,7 +271,15 @@ func (a *API) saveCard(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "kind")
 		return
 	}
-	c := &Card{ID: clip(body.ID, 12), Owner: me.Key, OwnerChat: me.Chat, Kind: body.Kind, Theme: clip(body.Theme, 30), Data: cleanData(body.Data)}
+	if body.Kind == "invite" {
+		if body.Data.Invite == nil || !templateRe.MatchString(body.Theme) {
+			fail(w, 400, "invite")
+			return
+		}
+	} else {
+		body.Data.Invite = nil
+	}
+	c := &Card{ID: clip(body.ID, 12), Owner: me.Key, OwnerChat: me.Chat, Kind: body.Kind, Theme: clip(body.Theme, 40), Data: cleanData(body.Data)}
 	photos := body.Data.Photos
 	if c.ID != "" {
 		old, err := a.store.Card(c.ID)
@@ -303,7 +318,7 @@ func (a *API) getCard(w http.ResponseWriter, r *http.Request) {
 		"id": c.ID, "kind": c.Kind, "theme": c.Theme, "data": c.Data, "created": c.Created,
 		"mine": mine, "wishList": wishes,
 	}
-	if c.Kind == "wedding" {
+	if c.Kind == "wedding" || c.Kind == "invite" {
 		rs, _ := a.store.RSVPs(c.ID)
 		gw := []Wish{}
 		for _, x := range rs {
@@ -311,7 +326,9 @@ func (a *API) getCard(w http.ResponseWriter, r *http.Request) {
 				gw = append(gw, Wish{Name: x.Name, Text: x.Note, Created: x.Created})
 			}
 		}
-		out["guestWishes"] = gw
+		if c.Kind == "wedding" {
+			out["guestWishes"] = gw
+		}
 		if mine {
 			out["rsvps"] = rs
 		}
@@ -349,7 +366,11 @@ func (a *API) openCard(w http.ResponseWriter, r *http.Request) {
 	}
 	first, _ := a.store.MarkOpen(c.ID)
 	if first {
-		a.bot.Notify(c.OwnerChat, fmt.Sprintf("👀 <b>%s</b> tabrigingizni ochdi!", html.EscapeString(who(c.Data))), "✨ Javoblarni ko'rish", "?my="+c.ID)
+		text := "👀 <b>%s</b> tabrigingizni ochdi!"
+		if c.Kind == "invite" {
+			text = "👀 <b>%s</b> taklifnomangiz birinchi marta ochildi!"
+		}
+		a.bot.Notify(c.OwnerChat, fmt.Sprintf(text, html.EscapeString(who(c.Data))), "✨ Javoblarni ko'rish", "?my="+c.ID)
 	}
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
@@ -372,6 +393,9 @@ func (a *API) reply(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Name = clip(body.Name, 60); body.Name == "" {
 		body.Name = who(c.Data)
+		if c.Data.Invite != nil {
+			body.Name = or(c.Data.Invite.GuestName, "Mehmon")
+		}
 	}
 	if err := a.store.AddReply(c.ID, body); err != nil {
 		fail(w, 500, "db")
@@ -414,7 +438,7 @@ func (a *API) rsvp(w http.ResponseWriter, r *http.Request) {
 	if c == nil {
 		return
 	}
-	if c.Kind != "wedding" {
+	if c.Kind != "wedding" && c.Kind != "invite" {
 		fail(w, 400, "kind")
 		return
 	}
@@ -423,7 +447,14 @@ func (a *API) rsvp(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "json")
 		return
 	}
-	body.Name, body.Note = clip(body.Name, 60), clip(body.Note, 300)
+	raw := body
+	body.Name, body.Note, body.Guest = clip(body.Name, 60), clip(body.Note, 300), ""
+	if c.Kind == "invite" {
+		body.Name, body.Note = clip(raw.Name, 80), clip(raw.Note, 500)
+		if me := a.whoAmI(r); me != nil { // javobini o'zgartirgan mehmon ikki marta sanalmaydi
+			body.Guest = me.Key
+		}
+	}
 	if body.Name == "" {
 		fail(w, 400, "name")
 		return

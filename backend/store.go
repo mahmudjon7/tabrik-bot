@@ -33,6 +33,9 @@ type CardData struct {
 	Address  string   `json:"address,omitempty"`
 	Map      string   `json:"map,omitempty"`
 	Hosts    string   `json:"hosts,omitempty"`
+
+	Invite *InviteData `json:"invite,omitempty"` // kind = "invite"
+	Cover  string      `json:"cover,omitempty"`  // Telegram kartasi uchun muqova
 }
 
 type Card struct {
@@ -66,6 +69,7 @@ type RSVP struct {
 	People  int    `json:"people"`
 	Note    string `json:"note"`
 	Created int64  `json:"created"`
+	Guest   string `json:"-"` // kim javob bergani: qayta yuborsa eskisi yangilanadi
 }
 
 var ErrNotFound = errors.New("not found")
@@ -98,7 +102,21 @@ CREATE TABLE IF NOT EXISTS rsvps (
   name TEXT NOT NULL, status TEXT NOT NULL, people INTEGER NOT NULL, note TEXT NOT NULL, created INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rsvps_card ON rsvps(card_id);
-` + usersSchema)
+` + usersSchema + feedbackSchema)
+	if err != nil {
+		return nil, err
+	}
+	// Eski bazaga yangi ustun (bo'lmasa) qo'shiladi, ma'lumotlar joyida qoladi
+	var has int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('rsvps') WHERE name='guest'`).Scan(&has); err != nil {
+		return nil, err
+	}
+	if has == 0 {
+		if _, err := db.Exec(`ALTER TABLE rsvps ADD COLUMN guest TEXT NOT NULL DEFAULT ''`); err != nil {
+			return nil, err
+		}
+	}
+	_, err = db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS rsvps_guest ON rsvps(card_id, guest) WHERE guest <> ''`)
 	return &Store{db: db}, err
 }
 
@@ -248,7 +266,9 @@ func (s *Store) Wishes(cardID string) ([]Wish, error) {
 }
 
 func (s *Store) AddRSVP(cardID string, r RSVP) error {
-	_, err := s.db.Exec(`INSERT INTO rsvps (card_id, name, status, people, note, created) VALUES (?,?,?,?,?,?)`, cardID, r.Name, r.Status, r.People, r.Note, now())
+	_, err := s.db.Exec(`INSERT INTO rsvps (card_id, name, status, people, note, created, guest) VALUES (?,?,?,?,?,?,?)
+		ON CONFLICT(card_id, guest) WHERE guest <> '' DO UPDATE SET name=excluded.name, status=excluded.status, people=excluded.people, note=excluded.note, created=excluded.created`,
+		cardID, r.Name, r.Status, r.People, r.Note, now(), r.Guest)
 	return err
 }
 

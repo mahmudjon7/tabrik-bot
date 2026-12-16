@@ -1,0 +1,165 @@
+"use client";
+
+import { Check, Copy, ExternalLink, Lock, QrCode, Send } from "lucide-react";
+import { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { Modal } from "@/components/ui/Modal";
+import { useLang } from "@/components/providers/LanguageProvider";
+import { saveInvite } from "@/lib/server";
+import { buildShareUrl, telegramShareUrl } from "@/lib/share";
+import { getTemplate } from "@/lib/templatesData";
+import type { InvitationData, Lang } from "@/lib/types";
+
+export function ShareModal({
+  open,
+  onClose,
+  templateId,
+  data,
+}: {
+  open: boolean;
+  onClose: () => void;
+  templateId: string;
+  data: InvitationData;
+}) {
+  const { lang, t } = useLang();
+  const [url, setUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  // Taklifnoma serverga saqlanadi va qisqa havola beriladi; server javob bermasa eski uzun havola ishlaydi.
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    const origin = window.location.origin;
+    setUrl("");
+    saveInvite(templateId, data, data.coverPhoto ?? getTemplate(templateId)?.gallery?.cover)
+      .then((id) => `${origin}/invite?c=${id}`)
+      .catch(() => buildShareUrl(templateId, data, origin))
+      .then((next) => {
+        if (alive) setUrl(next);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [open, templateId, data]);
+
+  useEffect(() => {
+    if (!open) setCopied(false);
+  }, [open]);
+
+  const copy = async () => {
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      try {
+        const area = document.createElement("textarea");
+        area.value = url;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+        setCopied(true);
+      } catch {
+        setCopied(false);
+      }
+    }
+    window.setTimeout(() => setCopied(false), 2400);
+  };
+
+  const shareText = `${data.names} — ${data.eventTitle}`;
+  const telegram = telegramShareUrl(url, shareText);
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t("share.title")}
+      subtitle={t("share.desc")}
+      className="sm:max-w-[460px]"
+    >
+      <div className="space-y-4">
+        <div>
+          <label className="field-label">{t("share.link")}</label>
+          <div className="flex items-center gap-2">
+            <input
+              readOnly
+              value={url}
+              onFocus={(event) => event.currentTarget.select()}
+              className="field flex-1 text-[10.5px]"
+              aria-label={t("share.link")}
+            />
+            <button
+              type="button"
+              onClick={copy}
+              className="inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-burgundy px-3.5 text-[10px] font-semibold text-ivory transition hover:bg-burgundy-light"
+            >
+              {copied ? <Check size={13} className="text-champagne-light" /> : <Copy size={13} />}
+              {copied ? t("common.copied") : t("common.copy")}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-xl border border-champagne/30 bg-champagne/10 px-3 py-2.5 text-[9.5px] leading-relaxed text-burgundy/60">
+          <Lock size={12} className="mt-0.5 shrink-0 text-champagne-deep" />
+          <span>{t("share.locked")}</span>
+        </div>
+
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-champagne/30 bg-white/55 p-5">
+          <div className="rounded-xl bg-[#FFFDF7] p-3 shadow-inner">
+            {url ? (
+              <QRCodeSVG
+                value={url}
+                size={188}
+                bgColor="#FFFDF7"
+                fgColor="#4A1C24"
+                level="M"
+                className="h-[188px] w-[188px]"
+              />
+            ) : (
+              <div className="grid h-[188px] w-[188px] place-items-center text-burgundy/25">
+                <QrCode size={48} />
+              </div>
+            )}
+          </div>
+          <p className="text-center text-[10px] leading-relaxed text-burgundy/50">
+            <strong className="text-burgundy/70">{t("share.qr")}</strong>
+            <br />
+            {t("share.qrHint")}
+          </p>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          <a
+            href={telegram}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 py-3 text-[10.5px] font-semibold text-white transition hover:brightness-110"
+          >
+            <Send size={14} />
+            {t("share.telegram")}
+          </a>
+          <a
+            href={url || "#"}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-champagne/40 bg-white/60 px-4 py-3 text-[10.5px] font-semibold text-burgundy/70 transition hover:bg-white"
+          >
+            <ExternalLink size={14} />
+            {t("share.open")}
+          </a>
+        </div>
+
+        <p className="text-center text-[8.5px] uppercase tracking-[0.16em] text-burgundy/30">
+          {lang === "ru"
+            ? "Приглашение и фото хранятся на сервере"
+            : "Taklifnoma va rasmlar serverda saqlanadi"}
+        </p>
+      </div>
+    </Modal>
+  );
+}
+
+export type { Lang };

@@ -174,7 +174,7 @@ func (b *Bot) cardKB(label, suffix string) map[string]any {
 	}
 	return map[string]any{"inline_keyboard": [][]map[string]any{
 		{{"text": label, "web_app": map[string]string{"url": b.appURL(suffix)}}},
-		{{"text": "✍️ Siz ham tabrik yozing", "web_app": map[string]string{"url": b.appURL("")}}},
+		{{"text": "✍️ Siz ham taklifnoma yuboring", "web_app": map[string]string{"url": b.appURL("")}}},
 	}}
 }
 
@@ -295,6 +295,10 @@ func (b *Bot) handle(u update) {
 		b.sendStats(chat)
 		return
 	}
+	if strings.HasPrefix(u.Message.Text, "/xatolar") && b.admins[chat] {
+		b.sendFeedback(chat)
+		return
+	}
 	m := startRe.FindStringSubmatch(strings.TrimSpace(u.Message.Text))
 	if m != nil && m[2] != "" {
 		c, err := b.store.Card(m[2])
@@ -308,6 +312,9 @@ func (b *Bot) handle(u update) {
 		case m[1] == "w":
 			text = fmt.Sprintf("🎈 <b>%s</b> <b>%s</b> uchun tabrik tayyorlayapti.\n\nUnga o'z tilagingizni qo'shing — u sharlarni yorib, hammasini o'qiydi!", esc(or(d.From, "Do'stingiz")), esc(d.To))
 			label, suffix = "✍️ Tilak qo'shish", "?w="+c.ID
+		case c.Kind == "invite":
+			text = fmt.Sprintf("💌 Sizga taklifnoma keldi!\n\n<b>%s</b>\n%s\n\nOching va kelish-kelmasligingizni bildiring.", esc(d.Invite.Names), esc(d.Invite.EventTitle))
+			label, suffix = "💌 Taklifnomani ochish", "?c="+c.ID
 		case c.Kind == "wedding":
 			text = fmt.Sprintf("💌 Sizni to'yga taklif qilishdi!\n\n<b>%s & %s</b>\n\nTaklifnomani ochib, kelish-kelmasligingizni bildiring.", esc(d.Groom), esc(d.Bride))
 			label, suffix = "💌 Taklifnomani ochish", "?c="+c.ID
@@ -324,21 +331,23 @@ func (b *Bot) handle(u update) {
 	}
 	// "Siz ham tabrik yozing" havolasidan kelganlar: qisqa xabar, bitta bosishda ilova ochiladi
 	if strings.HasPrefix(strings.TrimSpace(u.Message.Text), "/start new") {
-		body := map[string]any{"chat_id": chat, "text": "✍️ Yaqiningiz uchun tabrik tayyorlang — pastdagi tugmani bosing 👇"}
-		if kb := b.webAppKB("🎁 Tabrik tayyorlash", ""); kb != nil {
+		body := map[string]any{"chat_id": chat, "text": "✍️ Yaqinlaringiz uchun taklifnoma tayyorlang — pastdagi tugmani bosing 👇"}
+		if kb := b.webAppKB("💌 Taklifnoma tayyorlash", ""); kb != nil {
 			body["reply_markup"] = kb
 		}
 		b.send("sendMessage", body)
 		return
 	}
 	if m != nil || u.Message.Text != "" {
-		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>Tabrik</b> — sevimli insonlaringiz uchun interaktiv tabriklar.\n\n" +
-			"🎂 Tug'ilgan kun: sham puflash, sovg'a, sharlardagi tilaklar\n" +
-			"💍 To'y taklifnomasi: kunlar sanog'i, xarita, mehmonlar ro'yxati\n" +
-			"🎉 Bayramlar: Navro'z, Hayit, Yangi yil, Bitiruv va boshqalar\n\n" +
+		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>BlissDay</b> — 30 ta nafis raqamli taklifnoma.\n\n" +
+			"💍 To'y va nikoh\n🎂 Tug'ilgan kun\n❤️ Romantik uchrashuv\n🎉 Bayram va sunnat to'yi\n\n" +
+			"Musiqa, xarita, kunlar sanog'i va mehmonlar javobi ichida.\n" +
 			"Hammasi bepul. Boshlash uchun tugmani bosing 👇"}
-		if kb := b.webAppKB("🎁 Tabrik tayyorlash", ""); kb != nil {
-			body["reply_markup"] = kb
+		if b.https() {
+			body["reply_markup"] = map[string]any{"inline_keyboard": [][]map[string]any{
+				{{"text": "💌 Taklifnoma tayyorlash", "web_app": map[string]string{"url": b.appURL("")}}},
+				{{"text": "📋 Mening taklifnomalarim", "web_app": map[string]string{"url": b.appURL("?my=all")}}},
+			}}
 		}
 		b.send("sendMessage", body)
 	}
@@ -388,13 +397,21 @@ func (b *Bot) cardResult(c *Card) map[string]any {
 		title = hn + " tabrigi: " + or(d.To, "do'stingiz")
 		caption = fmt.Sprintf("🎉 <b>%s</b>, sizga <b>%s</b>dan %s tabrigi bor!\n\n🎁 Ochish uchun pastdagi tugmani bosing:", to, from, esc(hn))
 	}
+	photo, thumb := b.publicURL+"/cover/"+c.Theme+".jpg", b.publicURL+"/cover/"+c.Theme+".thumb.jpg"
+	if c.Kind == "invite" {
+		title = or(d.Invite.EventTitle, "Taklifnoma") + ": " + d.Invite.Names
+		caption = fmt.Sprintf("💌 <b>%s</b>\n%s\n\nSizni taklif qilamiz! Ochib, kelish-kelmasligingizni bildiring:", esc(d.Invite.Names), esc(d.Invite.EventTitle))
+		btn = "💌 Taklifnomani ochish"
+		photo = b.inviteCover(c)
+		thumb = photo
+	}
 	return map[string]any{
-		"type": "photo", "id": c.ID, "photo_url": b.publicURL + "/cover/" + c.Theme + ".jpg", "thumbnail_url": b.publicURL + "/cover/" + c.Theme + ".thumb.jpg",
-		"photo_width": 1200, "photo_height": 630, "title": title, "description": "Bosib yuboring",
+		"type": "photo", "id": c.ID, "photo_url": photo, "thumbnail_url": thumb,
+		"title": title, "description": "Bosib yuboring",
 		"caption": caption, "parse_mode": "HTML",
 		"reply_markup": map[string]any{"inline_keyboard": [][]map[string]any{
 			{{"text": btn, "url": b.openURL("c", c.ID)}},
-			{{"text": "✍️ Siz ham tabrik yozing", "url": b.homeURL()}},
+			{{"text": "✍️ Siz ham taklifnoma yuboring", "url": b.homeURL()}},
 		}},
 	}
 }
@@ -447,10 +464,10 @@ func (b *Bot) sendStats(chat int64) {
 	}
 	text := fmt.Sprintf("📊 <b>Tabrik statistikasi</b>\n\n"+
 		"👥 Foydalanuvchilar: <b>%d</b>\n   bugun yangi: %d · 7 kunda: %d\n   bugun faol: %d · 7 kunda: %d\n\n"+
-		"🎁 Tabriklar: <b>%d</b> (bugun %d)\n   tug'ilgan kun: %d · to'y: %d · bayram: %d\n   ochilgan: %d\n\n"+
+		"🎁 Tabriklar: <b>%d</b> (bugun %d)\n   tug'ilgan kun: %d · to'y: %d · bayram: %d · taklifnoma: %d\n   ochilgan: %d\n\n"+
 		"💬 Javoblar: %d · 🎈 Tilaklar: %d · 🙋 To'y mehmonlari: %d",
 		st.Users, st.UsersToday, st.UsersWeek, st.ActiveDay, st.ActiveWeek,
-		st.Cards, st.CardsToday, st.ByKind["birthday"], st.ByKind["wedding"], st.ByKind["holiday"], st.Opened,
+		st.Cards, st.CardsToday, st.ByKind["birthday"], st.ByKind["wedding"], st.ByKind["holiday"], st.ByKind["invite"], st.Opened,
 		st.Replies, st.Wishes, st.Guests)
 	body := map[string]any{"chat_id": chat, "text": text, "parse_mode": "HTML"}
 	if kb := b.webAppKB("📊 Admin panel", "?admin=1"); kb != nil {

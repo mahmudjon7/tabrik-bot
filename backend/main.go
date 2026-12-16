@@ -92,7 +92,7 @@ func main() {
 	if bot != nil {
 		mux.HandleFunc("POST "+webhookPath, bot.Webhook)
 	}
-	mux.Handle("GET /uploads/", http.StripPrefix("/uploads/", cacheForever(http.FileServer(http.Dir(filepath.Join(cfg.DataDir, "uploads"))))))
+	mux.Handle("GET /uploads/", http.StripPrefix("/uploads/", noListing(cacheForever(http.FileServer(http.Dir(filepath.Join(cfg.DataDir, "uploads")))))))
 	mux.Handle("GET /", spa(cfg.WebDir))
 
 	if bot != nil {
@@ -121,11 +121,30 @@ func spa(dir string) http.Handler {
 			if strings.HasPrefix(r.URL.Path, "/assets/") {
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 			}
+			if strings.HasPrefix(r.URL.Path, "/images/") || strings.HasPrefix(r.URL.Path, "/music/") {
+				w.Header().Set("Cache-Control", "public, max-age=604800")
+			}
+			// Musiqa fayllari katta: sekin internetda 30 soniyalik chegara uzib qo'ymasin
+			if strings.HasPrefix(r.URL.Path, "/music/") {
+				http.NewResponseController(w).SetWriteDeadline(time.Now().Add(15 * time.Minute))
+			}
 			fs.ServeHTTP(w, r)
 			return
 		}
 		w.Header().Set("Cache-Control", "no-cache")
 		http.ServeFile(w, r, filepath.Join(dir, "index.html"))
+	})
+}
+
+// Papka ro'yxati ko'rsatilmaydi: boshqalarning rasmlari ochilib qolmasin.
+func noListing(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "" || strings.HasSuffix(r.URL.Path, "/") {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		h.ServeHTTP(w, r)
 	})
 }
 
