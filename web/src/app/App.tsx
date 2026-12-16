@@ -38,7 +38,7 @@ function Page({ loc }: { loc: string }) {
 
   useEffect(() => {
     if (path === '/create') navigate('/templates', true);
-    document.title = path === '/templates' ? 'Barcha shablonlar — 30 ta bepul taklifnoma · BlissDay'
+    document.title = path === '/templates' ? 'Barcha shablonlar — 24 ta bepul taklifnoma · BlissDay'
       : path === '/invite' ? 'Taklifnoma · BlissDay'
       : template ? `${template.name} — taklifnoma · BlissDay`
       : DEFAULT_TITLE;

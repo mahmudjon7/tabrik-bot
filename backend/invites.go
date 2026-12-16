@@ -33,11 +33,6 @@ type InviteData struct {
 	CoverPhoto string       `json:"coverPhoto,omitempty"`
 	Audience   string       `json:"audience,omitempty"` // tug'ilgan kun kimga: mom, love, girl, friend
 	Bg         string       `json:"bg,omitempty"`       // tayyor fon nomi yoki rasm manzili
-	Scene      string       `json:"scene,omitempty"`    // sevgi shabloni kirish sahnasi
-	Letter     string       `json:"letter,omitempty"`
-	SweetWords string       `json:"sweetWords,omitempty"`
-	StarText   string       `json:"starText,omitempty"`
-	StarPhoto  string       `json:"starPhoto,omitempty"`
 }
 
 type InviteStep struct {
@@ -53,10 +48,7 @@ var (
 	webURLRe   = regexp.MustCompile(`(?i)^https?://`)
 )
 
-var (
-	bgRe    = regexp.MustCompile(`^[a-z-]{2,24}$`)
-	sceneRe = regexp.MustCompile(`^[a-z]{2,20}$`)
-)
+var bgRe = regexp.MustCompile(`^[a-z-]{2,24}$`)
 
 func cleanPhoto(s string) string {
 	if s = strings.TrimSpace(s); len(s) > 1200 || !photoRe.MatchString(s) {
@@ -73,16 +65,12 @@ func cleanInvite(d *InviteData) *InviteData {
 		EventTitle: clip(d.EventTitle, 120), Names: clip(d.Names, 120), GuestName: clip(d.GuestName, 120),
 		Date: clip(d.Date, 40), Venue: clip(d.Venue, 200), MapURL: clip(d.MapURL, 800), Message: clip(d.Message, 1200),
 		TrackID: clip(d.TrackID, 60), DressCode: clip(d.DressCode, 160), HostLine: clip(d.HostLine, 160),
-		CoverPhoto: cleanPhoto(d.CoverPhoto), StarPhoto: cleanPhoto(d.StarPhoto),
-		Letter: clip(d.Letter, 1500), SweetWords: clip(d.SweetWords, 400), StarText: clip(d.StarText, 200), Schedule: []InviteStep{},
+		CoverPhoto: cleanPhoto(d.CoverPhoto), Schedule: []InviteStep{},
 	}
 	if bgRe.MatchString(d.Bg) {
 		c.Bg = d.Bg
 	} else {
 		c.Bg = cleanPhoto(d.Bg)
-	}
-	if sceneRe.MatchString(d.Scene) {
-		c.Scene = d.Scene
 	}
 	switch d.Audience {
 	case "mom", "love", "girl", "friend":

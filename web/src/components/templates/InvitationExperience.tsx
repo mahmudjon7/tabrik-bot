@@ -14,25 +14,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AmbientOrbs } from "@/components/ui/AmbientOrbs";
 import { AudioPlayer } from "@/components/ui/AudioPlayer";
 import { AmbientParticles } from "@/components/templates/AmbientParticles";
-import { DatePlanner } from "@/components/templates/DatePlanner";
 import { Backdrop } from "@/components/templates/Backdrop";
-import { LoveNotes } from "@/components/templates/LoveNotes";
 import { OpeningBurst } from "@/components/templates/OpeningBurst";
 import { MotifArt, MotifDivider } from "@/components/templates/Decor";
 import { SectionReveal, TemplateEngine } from "@/components/templates/engines";
 import { Countdown } from "@/components/templates/Countdown";
 import { RsvpForm } from "@/components/templates/RsvpForm";
 import { BirthdayMagic, TapSparkles, WishSky, moodOf } from "@/components/templates/story/birthday";
-import { StarCard, StarJourney } from "@/components/templates/story/stars";
 import { CoverGate } from "@/components/templates/interactives/CoverGate";
 import { ScratchCard } from "@/components/templates/interactives/ScratchCard";
 import { getTrack } from "@/lib/musicTracks";
 import { sameSetPhotos } from "@/lib/gallery";
-import { celebrate, fireHeartConfetti } from "@/lib/celebrate";
-import { applyChoices } from "@/lib/backgrounds";
+import { celebrate } from "@/lib/celebrate";
+import { applyBackground } from "@/lib/backgrounds";
 import { playChimeSound, setMusicVolume, stopBirthdayMelody } from "@/lib/sfx";
 import { formatDateLong, formatTime, initials, mapHref, parseEventDate, displayNames } from "@/lib/format";
-import { t, tl } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import type { InvitationData, Lang, TemplateDef } from "@/lib/types";
 
@@ -95,8 +92,6 @@ function PhotoHero({
   const parallaxContent = useTransform(scrollYProgress, [0, 1], [0, 54]);
   const names = displayNames(data.names, lang);
   const cover = template.gallery?.cover;
-  // Romance invitations never show a fixed venue or time — the guest plans the date instead.
-  const romance = template.category === "romance";
   if (!cover) return null;
 
   return (
@@ -176,19 +171,17 @@ function PhotoHero({
           <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/90">
             {formatDateLong(data.date, lang)}
           </p>
-          {!romance && (
-            <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em] text-white/70">
-              <Clock size={10} className="text-champagne-light" />
-              {formatTime(data.date)}
-              <span className="text-white/40">·</span>
-              <MapPin size={10} className="text-champagne-light" />
-              <span className="max-w-[210px] truncate">{data.venue.split(",")[0]}</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em] text-white/70">
+            <Clock size={10} className="text-champagne-light" />
+            {formatTime(data.date)}
+            <span className="text-white/40">·</span>
+            <MapPin size={10} className="text-champagne-light" />
+            <span className="max-w-[210px] truncate">{data.venue.split(",")[0]}</span>
+          </div>
         </div>
 
         <p className="mt-4 max-w-[290px] text-[9.5px] leading-relaxed text-white/65">
-          {romance ? t("plan.youChoose", lang) : t("invite.photoHeroNote", lang)}
+          {t("invite.photoHeroNote", lang)}
         </p>
       </motion.div>
 
@@ -218,7 +211,6 @@ function InvitationHero({
   const parallaxContent = useTransform(scrollYProgress, [0, 1], [0, 48]);
   const calm = template.level === "calm";
   const names = displayNames(data.names, lang);
-  const romance = template.category === "romance";
   const date = parseEventDate(data.date);
 
   if (template.gallery?.cover) {
@@ -316,23 +308,19 @@ function InvitationHero({
           <p className="text-[10px] font-semibold uppercase tracking-[0.3em]" style={{ color: theme.ink }}>
             {formatDateLong(data.date, lang)}
           </p>
-          {!romance && (
-            <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em]" style={{ color: theme.muted }}>
-              <Clock size={10} style={{ color: theme.accent }} />
-              {formatTime(data.date)}
-              <span style={{ color: `${theme.accent}88` }}>·</span>
-              <MapPin size={10} style={{ color: theme.accent }} />
-              <span className="max-w-[210px] truncate">{data.venue.split(",")[0]}</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em]" style={{ color: theme.muted }}>
+            <Clock size={10} style={{ color: theme.accent }} />
+            {formatTime(data.date)}
+            <span style={{ color: `${theme.accent}88` }}>·</span>
+            <MapPin size={10} style={{ color: theme.accent }} />
+            <span className="max-w-[210px] truncate">{data.venue.split(",")[0]}</span>
+          </div>
         </div>
 
         <p className="mt-4 max-w-[280px] text-[9.5px] leading-relaxed" style={{ color: theme.muted }}>
-          {romance
-            ? t("plan.youChoose", lang)
-            : lang === "ru"
-              ? "Приглашаем вас разделить с нами этот день"
-              : "Bu kunni biz bilan baham ko'rishga taklif qilamiz"}
+          {lang === "ru"
+            ? "Приглашаем вас разделить с нами этот день"
+            : "Bu kunni biz bilan baham ko'rishga taklif qilamiz"}
         </p>
       </motion.div>
 
@@ -549,8 +537,6 @@ function PhotoStory({ template, lang }: { template: TemplateDef; lang: Lang }) {
 
 function VenuePhoto({ template, data, lang }: { template: TemplateDef; data: InvitationData; lang: Lang }) {
   const { theme } = template;
-  // Romance invitations have no fixed venue.
-  if (template.category === "romance") return null;
   const venue = template.gallery?.venue;
   if (!venue) return null;
   return (
@@ -596,11 +582,10 @@ export function InvitationExperience({
   showMusic?: boolean;
   className?: string;
 }) {
-  const { bg, scene } = data;
+  const { bg } = data;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const template = useMemo(() => applyChoices(source, data), [source, bg, scene]);
+  const template = useMemo(() => applyBackground(source, data), [source, bg]);
   const { theme } = template;
-  const isRomance = template.category === "romance";
 
   // Photos from host uploads always stay in their own group and never merge with
   // built-in template photos; built-in galleries are also kept to a single photo set.
@@ -650,7 +635,6 @@ export function InvitationExperience({
   // Pardalar ochila boshlagan payt: qo'shiq va matn animatsiyasi shu yerdan boshlanadi.
   const [revealing, setRevealing] = useState(false);
   const [music, setMusic] = useState(false);
-  const [stars, setStars] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
   const burstTimer = useRef<number | null>(null);
   const trackId = data.trackId;
@@ -678,17 +662,13 @@ export function InvitationExperience({
     setMusicVolume(1);
     scrollRef.current?.scrollTo({ top: 0 });
 
-    // Opening celebration: confetti + soft chime (romance gets hearts), plus the burst overlay.
-    if (isRomance) {
-      fireHeartConfetti([theme.accent, "#F26D8C", "#F6A6B8", "#FFE3EA", "#FAF7F2"]);
-    } else {
-      celebrate({ colors: [theme.accent, "#E2C98F", "#FAF7F2", "#D98BA4", "#A37F3B"], count: 110 });
-    }
+    // Opening celebration: confetti + soft chime, plus the burst overlay.
+    celebrate({ colors: [theme.accent, "#E2C98F", "#FAF7F2", "#D98BA4", "#A37F3B"], count: 110 });
     playChimeSound();
     setBurstKey((value) => value + 1);
     if (burstTimer.current) window.clearTimeout(burstTimer.current);
     burstTimer.current = window.setTimeout(() => setBurstKey(0), 3200);
-  }, [isRomance, theme.accent]);
+  }, [theme.accent]);
 
   const reveal = useCallback(() => {
     scrollRef.current?.scrollTo({ top: 0 });
@@ -726,7 +706,7 @@ export function InvitationExperience({
         ]}
         opacity={0.42}
       />
-      {(isRomance || template.backdrop) && <Backdrop template={template} />}
+      {template.backdrop && <Backdrop template={template} />}
       {!template.backdrop && <AmbientParticles category={template.category} level={template.level} accent={theme.accent} />}
 
       <motion.div
@@ -759,34 +739,12 @@ export function InvitationExperience({
               </div>
             </SectionReveal>
 
-            {isRomance && (
-              <>
-                <SectionReveal className="mt-8">
-                  <StarCard template={activeTemplate} data={data} lang={lang} onStart={() => setStars(true)} />
-                </SectionReveal>
-
-                <SectionReveal className="mt-8">
-                  <DatePlanner
-                    key={`${template.id}-${data.names}`}
-                    template={activeTemplate}
-                    names={data.names}
-                    lang={lang}
-                  />
-                </SectionReveal>
-
-                <SectionReveal className="mt-8">
-                  <LoveNotes template={activeTemplate} lang={lang} />
-                </SectionReveal>
-              </>
-            )}
-
             {template.category === "birthday" && (
               <SectionReveal className="mt-8">
                 <BirthdayMagic template={activeTemplate} data={data} lang={lang} />
               </SectionReveal>
             )}
 
-            {!isRomance && (
               <SectionReveal className="mt-6">
                 <div className="overflow-hidden rounded-[1.8rem] border shadow-glass" style={glass}>
                 <div className="grid grid-cols-[0.9fr_1.1fr]">
@@ -835,12 +793,11 @@ export function InvitationExperience({
                   {t("invite.openMap", lang)}
                 </a>
               </div>
-            </SectionReveal>
-            )}
+              </SectionReveal>
 
             <VenuePhoto template={activeTemplate} data={data} lang={lang} />
 
-            {!isRomance && data.schedule.length > 0 && (
+            {data.schedule.length > 0 && (
               <SectionReveal className="mt-8">
                 <div className="mb-5 text-center">
                   <p className="text-[8px] font-semibold uppercase tracking-[0.34em]" style={{ color: theme.accent }}>
@@ -969,20 +926,9 @@ export function InvitationExperience({
         <CoverGate template={activeTemplate} data={data} lang={lang} onOpen={open} onReveal={reveal} onMusic={() => setMusic(true)} onSkip={open} />
       )}
 
-      {stars && (
-        <StarJourney
-          data={data}
-          lang={lang}
-          onDone={() => { setStars(false); setMusicVolume(1); }}
-          onClose={() => { setStars(false); setMusicVolume(1); }}
-          doneLabel={tl({ uz: "Taklifnomaga qaytish", ru: "Вернуться к приглашению" }, lang)}
-        />
-      )}
-
       {burstKey > 0 && unlocked && (
         <OpeningBurst
           key={burstKey}
-          romance={isRomance}
           accent={theme.accent}
           dark={theme.dark}
         />

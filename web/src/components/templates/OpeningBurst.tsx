@@ -14,12 +14,11 @@ type BurstParticle = {
   size: number;
 };
 
-const ROMANCE_COLORS = ["#E84A6F", "#F26D8C", "#F6A6B8", "#FFE3EA", "#C5A059", "#D98BA4"];
 const PARTY_COLORS = ["#C5A059", "#E2C98F", "#FAF7F2", "#D98BA4", "#B9C4FF", "#F2C14E"];
 
-function makeParticles(romance: boolean): BurstParticle[] {
+function makeParticles(): BurstParticle[] {
   const count = 28;
-  let seed = romance ? 7919 : 104729;
+  let seed = 104729;
   const random = () => {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
@@ -48,15 +47,6 @@ function HeartShape({ color, size }: { color: string; size: number }) {
   );
 }
 
-function PetalShape({ color, size }: { color: string; size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
-      <path d="M12 2 C 18.5 5.5, 21.5 12.5, 17.5 19 C 13.5 25, 5.5 21.5, 4 14.5 C 2.8 8.5, 7.2 4.2, 12 2 Z" />
-      <path d="M12 5 C 13 9, 12.4 13, 10 17" stroke="rgba(255,255,255,0.55)" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function SparkShape({ color, size }: { color: string; size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
@@ -65,10 +55,10 @@ function SparkShape({ color, size }: { color: string; size: number }) {
   );
 }
 
-/** Celebratory ring + floating hearts/petals (romance) or golden confetti sparkles (other events). */
-export function OpeningBurst({ romance, accent, dark = false }: { romance: boolean; accent: string; dark?: boolean }) {
-  const particles = useMemo(() => makeParticles(romance), [romance]);
-  const palette = romance ? [accent, ...ROMANCE_COLORS] : [accent, ...PARTY_COLORS];
+/** Celebratory ring and golden confetti sparkles. */
+export function OpeningBurst({ accent, dark = false }: { accent: string; dark?: boolean }) {
+  const particles = useMemo(() => makeParticles(), []);
+  const palette = [accent, ...PARTY_COLORS];
 
   return (
     <div aria-hidden="true" data-opening-burst="true" className="pointer-events-none absolute inset-0 z-[70] overflow-hidden">
@@ -76,7 +66,7 @@ export function OpeningBurst({ romance, accent, dark = false }: { romance: boole
       <motion.div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(circle at 50% 52%, ${accent}55 0%, ${romance ? "rgba(242,109,140,0.22)" : "rgba(197,160,89,0.2)"} 34%, transparent 68%)`,
+          background: `radial-gradient(circle at 50% 52%, ${accent}55 0%, rgba(197,160,89,0.2) 34%, transparent 68%)`,
         }}
         initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0.95, 0] }}
@@ -88,7 +78,7 @@ export function OpeningBurst({ romance, accent, dark = false }: { romance: boole
         <motion.span
           key={index}
           className="absolute left-1/2 top-[52%] block h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border"
-          style={{ borderColor: index === 0 ? accent : romance ? "#F26D8C" : "#FAF7F2" }}
+          style={{ borderColor: index === 0 ? accent : "#FAF7F2" }}
           initial={{ scale: 0.3, opacity: 0 }}
           animate={{ scale: [0.35, 4.4], opacity: [0, 0.65, 0] }}
           transition={{ duration: 1.35, delay, ease: "easeOut" }}
@@ -97,10 +87,8 @@ export function OpeningBurst({ romance, accent, dark = false }: { romance: boole
 
       {particles.map((particle, index) => {
         const color = palette[particle.colorIndex % palette.length];
-        const isHeart = romance && particle.kind !== 2;
-        const isPetal = romance && particle.kind === 2;
         const isSpark = particle.kind === 1;
-        const isRect = !romance && particle.kind === 2;
+        const isRect = particle.kind === 2;
 
         return (
           <motion.span
@@ -127,13 +115,9 @@ export function OpeningBurst({ romance, accent, dark = false }: { romance: boole
                   boxShadow: `0 0 10px ${color}55`,
                 }}
               />
-            ) : isPetal ? (
-              <PetalShape color={color} size={particle.size} />
-            ) : isSpark && !isHeart ? (
+                        ) : isSpark ? (
               <SparkShape color={color} size={particle.size * 0.8} />
-            ) : isSpark && isHeart ? (
-              <SparkShape color={color} size={particle.size * 0.7} />
-            ) : (
+                        ) : (
               <span style={{ color, filter: dark ? "drop-shadow(0 0 8px rgba(255,255,255,0.25))" : "drop-shadow(0 4px 10px rgba(74,28,36,0.18))" }}>
                 <HeartShape color={color} size={particle.size} />
               </span>

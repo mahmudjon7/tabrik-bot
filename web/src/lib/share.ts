@@ -50,24 +50,6 @@ export function sanitizeBg(value: unknown): string | undefined {
   return sanitizePhoto(value) ?? undefined;
 }
 
-export const LOVE_LIMITS = { letter: 1500, sweetWords: 400, starText: 200 } as const;
-
-/** Fon, sahna va sevgi matnlari: eski havolalarda bo'lmasligi mumkin. */
-export function sanitizeExtras(raw: Partial<Record<keyof InvitationData, unknown>>): Partial<InvitationData> {
-  const text = (key: keyof typeof LOVE_LIMITS) => {
-    const value = raw[key];
-    return typeof value === "string" && value.trim() ? value.slice(0, LOVE_LIMITS[key]) : undefined;
-  };
-  return {
-    bg: sanitizeBg(raw.bg),
-    scene: typeof raw.scene === "string" && /^[a-z]{2,20}$/.test(raw.scene) ? raw.scene : undefined,
-    letter: text("letter"),
-    sweetWords: text("sweetWords"),
-    starText: text("starText"),
-    starPhoto: sanitizePhoto(raw.starPhoto) ?? undefined,
-  };
-}
-
 export function decodeInvitation(value: string | null | undefined): SharedPayload | null {
   if (!value) return null;
   try {
@@ -101,7 +83,7 @@ export function decodeInvitation(value: string | null | undefined): SharedPayloa
       photos: sanitizePhotos(raw.photos),
       coverPhoto: sanitizePhoto(raw.coverPhoto) ?? undefined,
       audience: sanitizeAudience(raw.audience),
-      ...sanitizeExtras(raw),
+      bg: sanitizeBg(raw.bg),
     };
     return { templateId: template.id, data };
   } catch {
@@ -113,10 +95,6 @@ export function buildShareUrl(templateId: string, data: InvitationData, origin?:
   const base = origin ?? (typeof window !== "undefined" ? window.location.origin : "https://blissday.uz");
   const encoded = encodeInvitation(templateId, data);
   return `${base}/invite?d=${encoded}`;
-}
-
-export function telegramShareUrl(url: string, text: string): string {
-  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
 }
 
 export function rsvpStorageKey(templateId: string, data: InvitationData): string {

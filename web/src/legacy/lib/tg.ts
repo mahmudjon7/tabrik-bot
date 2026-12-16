@@ -71,7 +71,7 @@ export function startRoute(): URLSearchParams {
   const p = new URLSearchParams(location.search);
   const sp = tg?.initDataUnsafe.start_param;
   // ?h=1 — bosh sahifaga qaytish: Telegram eslab qolgan start_param qayta ishlatilmaydi
-  if (sp && location.pathname === '/' && !p.has('h')) {
+  if (sp && location.pathname === '/' && !['h', 'c', 'w', 'my', 'admin'].some((k) => p.has(k))) {
     const m = /^([cwm])_([A-Za-z0-9]+)$/.exec(sp);
     if (m) p.set(m[1] === 'm' ? 'my' : m[1], m[2]);
   }

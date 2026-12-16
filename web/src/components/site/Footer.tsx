@@ -3,10 +3,16 @@
 import Link from "next/link";
 import { Heart, Instagram, Send, Sparkles } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { useEffect, useState } from "react";
 import { useLang } from "@/components/providers/LanguageProvider";
+import { getConfig } from "@/lib/server";
 
 export function Footer() {
   const { t } = useLang();
+  const [bot, setBot] = useState("");
+  useEffect(() => {
+    void getConfig().then((config) => setBot(config.bot));
+  }, []);
   const year = new Date().getFullYear();
 
   return (
@@ -28,7 +34,6 @@ export function Footer() {
           <h3 className="text-[9px] font-bold uppercase tracking-[0.24em] text-burgundy/45">{t("footer.catalog")}</h3>
           <ul className="mt-4 space-y-2.5 text-[12px] text-burgundy/65">
             <li><Link href="/#templates" className="transition hover:text-burgundy">To'y & Nikoh</Link></li>
-            <li><Link href="/#templates" className="transition hover:text-burgundy">Sevishganlar</Link></li>
             <li><Link href="/#templates" className="transition hover:text-burgundy">Tug'ilgan kun</Link></li>
             <li><Link href="/#templates" className="transition hover:text-burgundy">Bayram & Marosim</Link></li>
           </ul>
@@ -47,7 +52,7 @@ export function Footer() {
         <div>
           <h3 className="text-[9px] font-bold uppercase tracking-[0.24em] text-burgundy/45">{t("footer.legal")}</h3>
           <ul className="mt-4 space-y-2.5 text-[12px] text-burgundy/65">
-            <li><a href="https://t.me/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Send size={12} /> Telegram</a></li>
+            <li><a href={`https://t.me/${bot}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Send size={12} /> Telegram</a></li>
             <li><a href="https://instagram.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Instagram size={12} /> Instagram</a></li>
             <li><a href="mailto:salom@blissday.uz" className="transition hover:text-burgundy">salom@blissday.uz</a></li>
           </ul>

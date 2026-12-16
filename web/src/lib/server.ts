@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import { guestKey, tg } from "@/legacy/lib/tg";
+import { guestKey, openLink, tg } from "@/legacy/lib/tg";
 import type { InvitationData } from "./types";
 
 /** Ochilgan taklifnomaning serverdagi raqami (tahrirlash va namuna rejimida null). */
@@ -33,7 +33,38 @@ export const fetchInvite = (id: string) => request<ServerInvite>("GET", `/api/ca
 export const markOpened = (id: string) => request("POST", `/api/cards/${id}/open`);
 export const sendRsvp = (id: string, body: { name: string; status: "yes" | "no"; people: number; note: string }) =>
   request("POST", `/api/cards/${id}/rsvp`, body);
-export const sendPlan = (id: string, text: string) => request("POST", `/api/cards/${id}/reply`, { text, chips: [] });
+
+type BotConfig = { bot: string; inline?: boolean; direct?: boolean; admin?: boolean };
+let configRequest: Promise<BotConfig> | null = null;
+/** Bot nomi va imkoniyatlari; bot ulanmagan bo'lsa nom bo'sh. */
+export const getConfig = (): Promise<BotConfig> =>
+  (configRequest ??= request<BotConfig>("GET", "/api/config").catch(() => {
+    configRequest = null;
+    return { bot: "" };
+  }));
+
+/**
+ * Taklifnomani Telegram'da yuborish: ilova ichida chat tanlash oynasi va rasmli karta,
+ * eski Telegram yoki brauzerda esa oddiy ulashish oynasi ochiladi.
+ */
+export async function shareToTelegram(id: string | null, webUrl: string, text: string): Promise<void> {
+  if (id && tg?.shareMessage && tg.isVersionAtLeast?.("8.0")) {
+    try {
+      const prepared = await request<{ id: string }>("POST", `/api/cards/${id}/prepare`);
+      tg.shareMessage(prepared.id);
+      return;
+    } catch {
+      /* pastdagi usullarga o'tamiz */
+    }
+  }
+  const { bot, inline, direct } = await getConfig();
+  if (id && bot && inline && tg?.switchInlineQuery && tg.isVersionAtLeast?.("6.7")) {
+    tg.switchInlineQuery(id, ["users", "groups", "channels"]);
+    return;
+  }
+  const link = id && bot ? `https://t.me/${bot}?${direct ? "startapp" : "start"}=c_${id}` : webUrl;
+  openLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
+}
 
 /** Bitta rasm yuklaydi va manzilini qaytaradi. */
 export async function uploadPhoto(file: File): Promise<string> {

@@ -348,24 +348,3 @@ export function setMusicVolume(value: number): void {
   musicVolume = Math.min(1, Math.max(0, value));
   if (typeof window !== "undefined") window.dispatchEvent(new Event("bliss:volume"));
 }
-
-/** Yurak urishi: "tuk-tuk". */
-export function playHeartbeat(times = 2): void {
-  withRunningContext((ctx, now) => {
-    for (let i = 0; i < times; i += 1) {
-      [0, 0.2].forEach((gap, k) => {
-        const at = now + i * 0.95 + gap;
-        tone(ctx, ctx.destination, k ? 62 : 74, at, 0.2, 0.7);
-        tone(ctx, ctx.destination, k ? 124 : 148, at, 0.12, 0.22, "triangle");
-      });
-    }
-  });
-}
-
-/** Yulduzlarga uchish: ko'tariluvchi shamol va yumshoq akkord. */
-export function playWarp(): void {
-  noise(3.4, 180, 2600, 0.22, 0.6);
-  withRunningContext((ctx, now) => {
-    [130.81, 196, 261.63, 329.63].forEach((f, i) => tone(ctx, ctx.destination, f, now + i * 0.28, 3.6, 0.09));
-  });
-}

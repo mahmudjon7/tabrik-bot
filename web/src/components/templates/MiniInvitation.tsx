@@ -1,7 +1,7 @@
 import { Backdrop } from "@/components/templates/Backdrop";
 import { MotifArt, MotifDivider } from "@/components/templates/Decor";
 import { formatShortDate, formatTime, initials } from "@/lib/format";
-import { LEVEL_SHORT, t, tl } from "@/lib/i18n";
+import { LEVEL_SHORT, tl } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import type { Lang, TemplateDef } from "@/lib/types";
 
@@ -25,7 +25,6 @@ export function MiniInvitation({
   const level = tl(LEVEL_SHORT[template.level], lang);
   const eventTitle = lang === "ru" && template.demo.eventTitleRu ? template.demo.eventTitleRu : template.demo.eventTitle;
   const cover = template.gallery?.cover;
-  const isRomance = template.category === "romance";
 
   if (cover) {
     return (
@@ -86,11 +85,9 @@ export function MiniInvitation({
             </span>
             <span className="h-px w-5 bg-white/40" />
           </div>
-          {!isRomance && (
-            <span className="mt-1 max-w-full truncate text-[6.5px] uppercase tracking-[0.12em] text-white/65">
-              {formatTime(shownDate)} · {template.demo.venue.split(",")[0]}
-            </span>
-          )}
+          <span className="mt-1 max-w-full truncate text-[6.5px] uppercase tracking-[0.12em] text-white/65">
+            {formatTime(shownDate)} · {template.demo.venue.split(",")[0]}
+          </span>
         </div>
 
         <div className="relative z-10 flex items-end justify-between p-3.5 pt-0">
@@ -111,8 +108,8 @@ export function MiniInvitation({
       style={{ background: theme.background, borderColor: `${theme.accent}44`, color: theme.ink }}
       data-dark={theme.dark ? "true" : "false"}
     >
-      <MotifArt motif={template.motif} theme={theme} opacity={isRomance ? 0.22 : 0.5} />
-      {(isRomance || template.backdrop) && <Backdrop template={template} compact />}
+      <MotifArt motif={template.motif} theme={theme} opacity={0.5} />
+      {template.backdrop && <Backdrop template={template} compact />}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -160,18 +157,9 @@ export function MiniInvitation({
           </span>
           <span className="h-px w-5" style={{ background: `${theme.accent}55` }} />
         </div>
-        {isRomance ? (
-          <span
-            className="mt-1 max-w-full truncate px-2 text-[6.5px] font-semibold uppercase tracking-[0.14em]"
-            style={{ color: theme.accent }}
-          >
-            {t("plan.youChoose", lang)}
-          </span>
-        ) : (
-          <span className="mt-1 max-w-full truncate px-2 text-[6.5px] uppercase tracking-[0.12em]" style={{ color: theme.muted }}>
-            {formatTime(shownDate)} · {template.demo.venue.split(",")[0]}
-          </span>
-        )}
+        <span className="mt-1 max-w-full truncate px-2 text-[6.5px] uppercase tracking-[0.12em]" style={{ color: theme.muted }}>
+          {formatTime(shownDate)} · {template.demo.venue.split(",")[0]}
+        </span>
         <div className="mt-2.5">
           <MotifDivider motif={template.motif} theme={theme} />
         </div>

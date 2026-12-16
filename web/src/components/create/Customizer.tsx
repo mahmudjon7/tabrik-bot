@@ -26,7 +26,7 @@ import { Logo } from "@/components/ui/Logo";
 import { CATEGORY_LABELS, LEVEL_LABELS, tl } from "@/lib/i18n";
 import { MUSIC_TRACKS } from "@/lib/musicTracks";
 import { demoData } from "@/lib/templatesData";
-import { draftStorageKey, sanitizeAudience, sanitizeExtras, sanitizePhoto, sanitizePhotos } from "@/lib/share";
+import { draftStorageKey, sanitizeAudience, sanitizeBg, sanitizePhoto, sanitizePhotos } from "@/lib/share";
 import { cn } from "@/lib/cn";
 import type { InvitationData, TemplateDef } from "@/lib/types";
 
@@ -72,7 +72,7 @@ function sanitizeDraft(raw: unknown, template: TemplateDef): InvitationData {
     photos: sanitizePhotos(source.photos),
     coverPhoto: sanitizePhoto(source.coverPhoto) ?? undefined,
     audience: sanitizeAudience(source.audience),
-    ...sanitizeExtras(source),
+    bg: sanitizeBg(source.bg),
   };
 }
 

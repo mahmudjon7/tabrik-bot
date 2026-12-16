@@ -13,7 +13,7 @@ import { PhoneFrame } from "@/components/templates/PhoneFrame";
 import { demoData, getTemplate, TEMPLATES } from "@/lib/templatesData";
 import { tl } from "@/lib/i18n";
 
-const SHOWCASE_IDS = ["safir-oltin", "paris-rose", "birthday-bloom", "teatro"];
+const SHOWCASE_IDS = ["safir-oltin", "burgundy-roses", "birthday-bloom", "teatro"];
 
 export function Hero() {
   const { lang, t } = useLang();

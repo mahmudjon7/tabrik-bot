@@ -38,7 +38,6 @@ export function GateShell({
   contentClassName?: string;
 }) {
   const { theme } = template;
-  const romance = template.category === "romance";
   return (
     <div
       className={cn("absolute inset-0 z-50 overflow-hidden", className)}
@@ -53,9 +52,9 @@ export function GateShell({
         ]}
         opacity={0.5}
       />
-      {(romance || template.backdrop) && <Backdrop template={template} compact />}
+      {template.backdrop && <Backdrop template={template} compact />}
       {!template.backdrop && <AmbientParticles category={template.category} level={template.level} accent={theme.accent} />}
-      <MotifArt motif={template.motif} theme={theme} opacity={romance ? 0.2 : 0.32} />
+      <MotifArt motif={template.motif} theme={theme} opacity={0.32} />
       <div className="relative z-10 flex h-full w-full flex-col">
         <div className="flex justify-end px-4 pb-1 pt-[calc(16px+var(--notch,0px))] sm:px-6">
           <button

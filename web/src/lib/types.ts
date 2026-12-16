@@ -2,7 +2,7 @@ export type Lang = "uz" | "ru";
 
 export type L10n = { uz: string; ru: string };
 
-export type Category = "wedding" | "romance" | "birthday" | "celebration";
+export type Category = "wedding" | "birthday" | "celebration";
 
 export type Level = "calm" | "medium" | "rich";
 
@@ -11,18 +11,14 @@ export type Mechanic =
   | "curtains"
   | "scratch"
   | "envelope"
-  | "dodge"
   | "cake"
   | "ribbon"
-  | "galaxy"
   | "treasure"
   | "wheel"
   | "origami"
   | "hold"
   | "swipe"
-  | "hearts"
   | "balloons"
-  | "rose"
   | "moon"
   | "silk"
   | "scroll"
@@ -35,10 +31,7 @@ export type Mechanic =
   | "lanterns"
   | "butterfly"
   | "cord"
-  | "bouquet"
-  | "eiffel"
-  | "letter"
-  | "flight";
+  | "bouquet";
 
 /** Shablon ortidagi jonli manzara turi. */
 export type BackdropKind = "floral" | "stars" | "aurora" | "clouds" | "bokeh" | "hearts" | "petals" | "none";
@@ -115,13 +108,6 @@ export type InvitationData = {
   audience?: Audience;
   /** Tanlangan orqa fon: tayyor fon nomi yoki yuklangan rasm manzili. */
   bg?: string;
-  /** Sevgi shablonlari: tanlangan kirish sahnasi. */
-  scene?: string;
-  /** Sevgi shablonlari: maktub matni, Eyfel ostidagi gaplar, yulduzlar ostidagi gap va rasm. */
-  letter?: string;
-  sweetWords?: string;
-  starText?: string;
-  starPhoto?: string;
 };
 
 export type Audience = "mom" | "love" | "girl" | "friend";

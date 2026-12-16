@@ -13,7 +13,7 @@ import type { Category, Level } from "@/lib/types";
 type CategoryFilter = "all" | Category;
 type LevelFilter = "all" | Level;
 
-const CATEGORIES: Category[] = ["wedding", "romance", "birthday", "celebration"];
+const CATEGORIES: Category[] = ["wedding", "birthday", "celebration"];
 const LEVELS: Level[] = ["calm", "medium", "rich"];
 
 export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) {
@@ -328,7 +328,7 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
         )}
 
         <p className="mt-7 text-center text-[9px] uppercase tracking-[0.18em] text-burgundy/30">
-          {translate("free.badge", lang)} · 30 / 30
+          {translate("free.badge", lang)} · 24 / 24
         </p>
       </div>
     </section>

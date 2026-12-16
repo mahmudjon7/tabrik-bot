@@ -1,5 +1,5 @@
 import { theme } from "./templatesData";
-import type { BackdropKind, InvitationData, L10n, Mechanic, TemplateDef } from "./types";
+import type { BackdropKind, InvitationData, L10n, TemplateDef } from "./types";
 
 /** Muharrirdagi "Orqa fon" tanlovi. Fon bilan birga matn ranglari ham almashadi, shunda yozuv doim o'qiladi. */
 export type Background = { id: string; name: L10n; swatch: string; theme: TemplateDef["theme"]; backdrop: BackdropKind };
@@ -75,27 +75,12 @@ export const BACKGROUNDS: Background[] = [
 
 export const isPhotoBg = (bg?: string): bg is string => !!bg && /^(\/|https?:\/\/)/i.test(bg);
 
-/** Sevgi shablonlarida tanlanadigan kirish sahnalari. */
-export const SCENES: { id: Mechanic; name: L10n; note: L10n }[] = [
-  { id: "eiffel", name: { uz: "Parij, Eyfel", ru: "Париж, Эйфель" }, note: { uz: "Minora yonib, ism yozadi", ru: "Башня зажигается и пишет имя" } },
-  { id: "letter", name: { uz: "Sevgi maktubi", ru: "Письмо любви" }, note: { uz: "Maktub va yulduzlarga sayohat", ru: "Письмо и полёт к звёздам" } },
-  { id: "hearts", name: { uz: "Ikki yurak", ru: "Два сердца" }, note: { uz: "Yarimta yuraklar birlashadi", ru: "Половинки соединяются" } },
-  { id: "flight", name: { uz: "Samolyot", ru: "Самолёт" }, note: { uz: "Osmonda yurak chizadi", ru: "Рисует сердце в небе" } },
-  { id: "rose", name: { uz: "Atirgul bog'i", ru: "Сад роз" }, note: { uz: "Gullar birma-bir ochiladi", ru: "Розы раскрываются" } },
-  { id: "galaxy", name: { uz: "Yulduzlar yuragi", ru: "Сердце из звёзд" }, note: { uz: "Yulduzlar yurakka ulanadi", ru: "Звёзды соединяются" } },
-  { id: "dodge", name: { uz: "Qochuvchi «Yo'q»", ru: "Убегающее «Нет»" }, note: { uz: "Faqat «Ha» bosiladi", ru: "Нажать можно только «Да»" } },
-];
-
-/** Foydalanuvchi tanlagan fon va kirish sahnasini shablonga qo'llaydi. */
-export function applyChoices(template: TemplateDef, data: InvitationData): TemplateDef {
-  let next = template;
-  if (template.category === "romance" && data.scene && SCENES.some((scene) => scene.id === data.scene)) {
-    next = { ...next, mechanic: data.scene as Mechanic };
-  }
+/** Foydalanuvchi tanlagan fonni shablonga qo'llaydi. */
+export function applyBackground(template: TemplateDef, data: InvitationData): TemplateDef {
   if (isPhotoBg(data.bg)) {
     const url = encodeURI(data.bg).replace(/["\\()]/g, "");
-    return { ...next, theme: photoTheme(url, "#F4D9A4", "#1a1420"), backdrop: "bokeh" };
+    return { ...template, theme: photoTheme(url, "#F4D9A4", "#1a1420"), backdrop: "bokeh" };
   }
   const chosen = BACKGROUNDS.find((item) => item.id === data.bg);
-  return chosen ? { ...next, theme: chosen.theme, backdrop: chosen.backdrop } : next;
+  return chosen ? { ...template, theme: chosen.theme, backdrop: chosen.backdrop } : template;
 }

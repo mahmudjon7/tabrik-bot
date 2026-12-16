@@ -8,11 +8,17 @@ import { Logo } from "@/components/ui/Logo";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { useLang } from "@/components/providers/LanguageProvider";
 import { cn } from "@/lib/cn";
+import { getConfig } from "@/lib/server";
 
 export function Navbar() {
   const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [admin, setAdmin] = useState(false);
+
+  useEffect(() => {
+    void getConfig().then((config) => setAdmin(Boolean(config.admin)));
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 14);
@@ -35,6 +41,12 @@ export function Navbar() {
     { href: "/#templates", label: t("nav.templates") },
     { href: "/#how", label: t("nav.how") },
     { href: "/#features", label: t("nav.features") },
+  ];
+
+  // Bu sahifalar alohida yuklanadi, shuning uchun oddiy havola
+  const accountLinks = [
+    { href: "/?my=all", label: t("nav.my") },
+    ...(admin ? [{ href: "/?admin=1", label: t("nav.admin") }] : []),
   ];
 
   return (
@@ -60,6 +72,15 @@ export function Navbar() {
             >
               {link.label}
             </Link>
+          ))}
+          {accountLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.02em] text-burgundy/65 transition hover:bg-white/70 hover:text-burgundy"
+            >
+              {link.label}
+            </a>
           ))}
         </nav>
 
@@ -107,6 +128,15 @@ export function Navbar() {
                 >
                   {link.label}
                 </Link>
+              ))}
+              {accountLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="rounded-xl px-3.5 py-3 text-sm font-medium text-burgundy/75 transition hover:bg-champagne/10"
+                >
+                  {link.label}
+                </a>
               ))}
               <Link
                 href="/#templates"

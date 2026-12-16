@@ -3,7 +3,6 @@
 import {
   CalendarDays,
   Clock,
-  Heart,
   ImagePlus,
   ListChecks,
   MapPin,
@@ -21,10 +20,7 @@ import {
 import { useLang } from "@/components/providers/LanguageProvider";
 import { PhotoManager } from "@/components/create/PhotoManager";
 import { AUDIENCES, MOODS } from "@/components/templates/story/birthday";
-import { BackgroundPicker, PhotoInput } from "@/components/create/BackgroundPicker";
-import { SCENES } from "@/lib/backgrounds";
-import { LOVE_DEFAULTS } from "@/lib/love";
-import { LOVE_LIMITS } from "@/lib/share";
+import { BackgroundPicker } from "@/components/create/BackgroundPicker";
 import { TrackSelector } from "@/components/create/TrackSelector";
 import { formatTime } from "@/lib/format";
 import { CATEGORY_LABELS, LEVEL_LABELS, tl } from "@/lib/i18n";
@@ -71,7 +67,6 @@ export function EditorPanel({
   onReset: () => void;
 }) {
   const { lang, t } = useLang();
-  const isRomance = template.category === "romance";
   const isBirthday = template.category === "birthday";
   const datePart = data.date.slice(0, 10);
   const timePart = formatTime(data.date);
@@ -182,7 +177,7 @@ export function EditorPanel({
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="field-label">{isRomance ? (lang === "ru" ? "Имя любимого человека" : "Sevganingizning ismi") : t("create.field.guestName")}</label>
+              <label className="field-label">{t("create.field.guestName")}</label>
               <input
                 className="field"
                 value={data.guestName}
@@ -209,49 +204,6 @@ export function EditorPanel({
         <BackgroundPicker template={template} value={data.bg} onChange={(value) => update("bg", value)} />
       </Section>
 
-      {isRomance && (
-        <Section icon={Heart} title={lang === "ru" ? "Сюрприз для любимого человека" : "Sevganingizga syurpriz"} hint={lang === "ru" ? "Пустое поле заменит наш текст" : "Bo'sh qoldirsangiz, bizning matn chiqadi"}>
-          <div className="space-y-3">
-            <div>
-              <p className="field-label">{lang === "ru" ? "Как откроется" : "Qanday ochiladi"}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {SCENES.map((scene) => {
-                  const active = (data.scene ?? template.mechanic) === scene.id;
-                  return (
-                    <button key={scene.id} type="button" aria-pressed={active} onClick={() => update("scene", scene.id)} className={`rounded-xl border px-3 py-2.5 text-left transition ${active ? "border-champagne bg-champagne/20" : "border-champagne/25 bg-white/60 hover:bg-white"}`}>
-                      <span className="block text-[12px] font-semibold text-burgundy-deep">{tl(scene.name, lang)}</span>
-                      <span className="mt-0.5 block text-[10px] leading-snug text-burgundy/60">{tl(scene.note, lang)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            {([
-              ["letter", "Maktub matni", "Текст письма", 6],
-              ["sweetWords", "Eyfel ostidagi shirin gaplar (har qatorda bitta)", "Нежные слова под башней (по одному в строке)", 3],
-              ["starText", "Yulduzlar ostidagi gap", "Фраза под звёздами", 2],
-            ] as const).map(([key, uz, ru, rows]) => (
-              <div key={key}>
-                <label className="field-label" htmlFor={`love-${key}`}>{lang === "ru" ? ru : uz}</label>
-                <textarea id={`love-${key}`} className="field text-[12px] leading-relaxed" rows={rows} value={data[key] ?? ""} maxLength={LOVE_LIMITS[key]} placeholder={tl(LOVE_DEFAULTS[key], lang)} onChange={(event) => update(key, event.target.value)} />
-              </div>
-            ))}
-            <div>
-              <p className="field-label">{lang === "ru" ? "Фото, которое соберут звёзды" : "Yulduzlardan yig'iladigan rasm"}</p>
-              <PhotoInput value={data.starPhoto} onChange={(value) => update("starPhoto", value)} />
-            </div>
-          </div>
-        </Section>
-      )}
-
-      {isRomance ? (
-        <Section icon={CalendarDays} title={t("create.section.dateOnly")} hint={t("plan.youChoose")}>
-          <div>
-            <label className="field-label">{t("create.field.date")}</label>
-            <input className="field" type="date" value={datePart} onChange={(event) => setDate(event.target.value)} />
-          </div>
-        </Section>
-      ) : (
         <Section icon={CalendarDays} title={t("create.section.whenWhere")}>
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -297,7 +249,6 @@ export function EditorPanel({
             </div>
           </div>
         </Section>
-      )}
 
       <Section icon={ImagePlus} title={t("create.section.photos")} hint={t("create.section.photosHint")}>
         <PhotoManager
@@ -309,7 +260,6 @@ export function EditorPanel({
         />
       </Section>
 
-      {!isRomance && (
       <Section icon={ListChecks} title={t("create.section.schedule")} hint={t("create.section.scheduleHint")}>
         <div className="space-y-2">
           {data.schedule.map((item, index) => (
@@ -361,7 +311,6 @@ export function EditorPanel({
           </button>
         </div>
       </Section>
-      )}
 
       <Section icon={MessageSquareQuote} title={t("create.section.message")}>
         <textarea
@@ -399,18 +348,11 @@ export function EditorPanel({
       </div>
 
       <div className="grid grid-cols-3 gap-2 px-1 pb-4 pt-1">
-        {(isRomance
-          ? [
-              { icon: UserRound, label: t("create.field.names") },
-              { icon: Heart, label: t("plan.activityLabel") },
-              { icon: Music2, label: t("create.section.music") },
-            ]
-          : [
+        {[
               { icon: UserRound, label: t("create.field.names") },
               { icon: MapPin, label: t("create.field.venue") },
               { icon: Clock, label: t("create.section.schedule") },
-            ]
-        ).map((item) => (
+        ].map((item) => (
           <div key={item.label} className="flex flex-col items-center gap-1 text-center">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-champagne/10 text-champagne-deep">
               <item.icon size={11} />

@@ -13,7 +13,7 @@ function seeded(key: string) {
 
 const HEART = "M12 21C4 15 1 11 3 7c2-4 7-4 9 0 2-4 7-4 9 0 2 4-1 8-9 14z";
 
-/** Shablon ortidagi jonli manzara: har bir sevgi shabloni va tanlangan fonning o'ziniki bor. */
+/** Shablon ortidagi jonli manzara: har bir tanlangan fonning o'ziniki bor. */
 export function Backdrop({ template, compact = false }: { template: TemplateDef; compact?: boolean }) {
   const { theme, id } = template;
   const kind = template.backdrop ?? "floral";

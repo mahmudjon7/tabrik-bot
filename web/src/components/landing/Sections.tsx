@@ -71,7 +71,7 @@ export function FreeBanner() {
               href="#templates"
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-burgundy px-5 py-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ivory shadow-[0_18px_40px_-20px_rgba(74,28,36,0.7)] transition hover:bg-burgundy-light"
             >
-              {t("common.all")} 30
+              {t("common.all")} 24
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -147,7 +147,7 @@ export function Features() {
                 <span key={color} className="h-7 w-7 rounded-full border-2 border-ivory" style={{ background: color }} />
               ))}
             </div>
-            <p className="text-[9px] uppercase tracking-[0.16em] text-burgundy/40">30 templates · 12 tracks</p>
+            <p className="text-[9px] uppercase tracking-[0.16em] text-burgundy/40">24 templates · 12 tracks</p>
           </div>
         </Reveal>
 
@@ -202,7 +202,7 @@ export function FinalCta() {
               </Link>
             </div>
             <p className="mt-5 text-[9px] uppercase tracking-[0.2em] text-ivory/35">
-              {lang === "ru" ? "30 шаблонов · 12 треков · 0 сум" : "30 shablon · 12 trek · 0 so'm"}
+              {lang === "ru" ? "24 шаблона · 12 треков · 0 сум" : "24 shablon · 12 trek · 0 so'm"}
             </p>
           </div>
         </div>

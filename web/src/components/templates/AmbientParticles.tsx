@@ -17,8 +17,6 @@ type Particle = {
 };
 
 const COUNTS: Record<Level, number> = { calm: 7, medium: 11, rich: 17 };
-/** Romance gets extra particles on top of the regular count for a richer, dreamier scene. */
-const ROMANCE_EXTRA = 5;
 
 function makeParticles(seedKey: string, count: number): Particle[] {
   let seed = 0;
@@ -39,64 +37,7 @@ function makeParticles(seedKey: string, count: number): Particle[] {
   }));
 }
 
-function HeartParticle({ color, size }: { color: string; size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
-      <path d="M12 21s-7.5-4.7-9.6-9.1C.9 8.5 2.6 4.8 6 4.2c2-.3 3.9.7 6 3 2.1-2.3 4-3.3 6-3 3.4.6 5.1 4.3 3.6 7.7C19.5 16.3 12 21 12 21z" />
-    </svg>
-  );
-}
-
-function PetalParticle({ color, size }: { color: string; size: number }) {
-  return (
-    <svg width={size} height={size * 1.18} viewBox="0 0 24 28" fill={color} aria-hidden="true">
-      <path d="M12 1 C 19 6, 22.5 15, 17.5 23.5 C 14.2 29, 6.5 26.5, 4.5 19 C 2.6 11.5, 6.5 5, 12 1 Z" opacity="0.94" />
-      <path
-        d="M12 5 C 13.2 10.5, 12.4 16, 9.6 21.5"
-        stroke="rgba(255,255,255,0.6)"
-        strokeWidth="1.2"
-        fill="none"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function BlossomParticle({ color, size, soft = "#FFF1F5" }: { color: string; size: number; soft?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      {[0, 72, 144, 216, 288].map((deg) => (
-        <ellipse
-          key={deg}
-          cx="20"
-          cy="11.5"
-          rx="6.4"
-          ry="9.2"
-          fill={color}
-          opacity="0.9"
-          transform={`rotate(${deg} 20 20)`}
-        />
-      ))}
-      <circle cx="20" cy="20" r="4" fill={soft} opacity="0.95" />
-      <circle cx="20" cy="20" r="1.8" fill="#E2C98F" />
-    </svg>
-  );
-}
-
-function SparkParticle({ color, size }: { color: string; size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
-      <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" />
-    </svg>
-  );
-}
-
-const ROMANCE_KINDS = ["heart", "petal", "blossom", "petal", "spark", "heart"] as const;
-/** Soft rose / blush / champagne palette for romance particles. */
-const ROMANCE_PALETTE = ["#F26D8C", "#E84A6F", "#F6A6B8", "#F9C6D3", "#FFE3EA", "#D98BA4"];
-const ROMANCE_GOLD = "#F0D8A6";
-
-/** Floating petals, hearts, blossoms and gold dust that match each category. */
+/** Floating petals, balloons and gold dust that match each category. */
 export function AmbientParticles({
   category,
   level,
@@ -110,13 +51,11 @@ export function AmbientParticles({
   className?: string;
   fixed?: boolean;
 }) {
-  const count = COUNTS[level] + (category === "romance" ? ROMANCE_EXTRA : 0);
+  const count = COUNTS[level];
   const particles = useMemo(() => makeParticles(`${category}-${level}`, count), [category, level, count]);
 
   const palette =
-    category === "romance"
-      ? [accent, ...ROMANCE_PALETTE]
-      : category === "birthday"
+    category === "birthday"
         ? [accent, "#E4573D", "#F2C14E", "#7FB7BE", "#B48EAD"]
         : category === "celebration"
           ? [accent, "#E2C98F", "#F5E7C0", "#D9B872"]
@@ -142,55 +81,6 @@ export function AmbientParticles({
           ["--amb-rotate" as string]: `${particle.rotate}deg`,
           ["--amb-opacity" as string]: particle.opacity,
         } as CSSProperties;
-
-        if (category === "romance") {
-          const kind = ROMANCE_KINDS[index % ROMANCE_KINDS.length];
-
-          if (kind === "spark") {
-            const sparkSize = particle.size + 2;
-            return (
-              <span
-                key={index}
-                className="amb-particle amb-twinkle absolute block"
-                style={{
-                  ...common,
-                  left: `${Math.min(94, particle.left)}%`,
-                  top: `${6 + ((particle.left * 7) % 82)}%`,
-                  width: sparkSize,
-                  height: sparkSize,
-                  opacity: 1,
-                }}
-              >
-                <SparkParticle color={ROMANCE_GOLD} size={sparkSize} />
-              </span>
-            );
-          }
-
-          const falling = kind === "petal";
-          const height = kind === "petal" ? particle.size * 1.3 : particle.size;
-          return (
-            <span
-              key={index}
-              className={cn("amb-particle absolute block", falling ? "amb-fall" : "amb-rise")}
-              style={{
-                ...common,
-                ...(falling ? { top: "-8%" } : { bottom: 0 }),
-                width: particle.size,
-                height,
-                opacity: kind === "blossom" ? Math.min(0.95, particle.opacity + 0.2) : particle.opacity,
-                filter: kind === "heart" ? `drop-shadow(0 0 6px ${color}55)` : undefined,
-              }}
-            >
-              {kind === "heart" ? (
-                <HeartParticle color={color} size={particle.size} />
-              ) : kind === "petal" ? (
-                <PetalParticle color={color} size={particle.size} />
-              ) : (
-                <BlossomParticle color={color} size={particle.size} />
-              )}
-            </span>
-          );
-        }
 
         if (category === "birthday") {
           return (

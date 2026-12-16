@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Modal } from "@/components/ui/Modal";
 import { useLang } from "@/components/providers/LanguageProvider";
-import { saveInvite } from "@/lib/server";
-import { buildShareUrl, telegramShareUrl } from "@/lib/share";
+import { saveInvite, shareToTelegram } from "@/lib/server";
+import { buildShareUrl } from "@/lib/share";
 import { getTemplate } from "@/lib/templatesData";
 import type { InvitationData, Lang } from "@/lib/types";
 
@@ -23,6 +23,7 @@ export function ShareModal({
 }) {
   const { lang, t } = useLang();
   const [url, setUrl] = useState("");
+  const [id, setId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Taklifnoma serverga saqlanadi va qisqa havola beriladi; server javob bermasa eski uzun havola ishlaydi.
@@ -31,8 +32,12 @@ export function ShareModal({
     let alive = true;
     const origin = window.location.origin;
     setUrl("");
+    setId(null);
     saveInvite(templateId, data, data.coverPhoto ?? getTemplate(templateId)?.gallery?.cover)
-      .then((id) => `${origin}/invite?c=${id}`)
+      .then((saved) => {
+        if (alive) setId(saved);
+        return `${origin}/invite?c=${saved}`;
+      })
       .catch(() => buildShareUrl(templateId, data, origin))
       .then((next) => {
         if (alive) setUrl(next);
@@ -70,7 +75,6 @@ export function ShareModal({
   };
 
   const shareText = `${data.names} — ${data.eventTitle}`;
-  const telegram = telegramShareUrl(url, shareText);
 
   return (
     <Modal
@@ -132,15 +136,15 @@ export function ShareModal({
         </div>
 
         <div className="grid gap-2 sm:grid-cols-2">
-          <a
-            href={telegram}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 py-3 text-[10.5px] font-semibold text-white transition hover:brightness-110"
+          <button
+            type="button"
+            disabled={!url}
+            onClick={() => void shareToTelegram(id, url, shareText)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 py-3 text-[10.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
           >
             <Send size={14} />
             {t("share.telegram")}
-          </a>
+          </button>
           <a
             href={url || "#"}
             target="_blank"
