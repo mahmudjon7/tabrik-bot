@@ -5,9 +5,9 @@ import { Catalog } from "@/components/landing/Catalog";
 import { FreeBanner } from "@/components/landing/Sections";
 
 export const metadata: Metadata = {
-  title: "Barcha shablonlar — 24 ta bepul taklifnoma",
+  title: "Barcha shablonlar — 52 ta bepul taklifnoma",
   description:
-    "BlissDay katalogi: to'y, nikoh, tug'ilgan kun va bayramlar uchun 24 ta nafis raqamli taklifnoma. Barchasi mutlaqo bepul.",
+    "BlissDay katalogi: to'y, nikoh, tug'ilgan kun va bayramlar uchun 52 ta nafis raqamli taklifnoma. Barchasi mutlaqo bepul.",
 };
 
 export default function TemplatesPage() {
@@ -19,7 +19,7 @@ export default function TemplatesPage() {
           <div className="flex flex-col gap-3">
             <span className="text-[8.5px] font-bold uppercase tracking-[0.3em] text-champagne-deep">BlissDay · Catalog</span>
             <h1 className="serif-display max-w-3xl text-[2.7rem] font-medium leading-[0.98] text-burgundy-deep sm:text-[4rem]">
-              24 ta shablon.
+              52 ta shablon.
               <br />
               <span className="script-accent gold-text text-[0.78em]">Barchasi bepul.</span>
             </h1>

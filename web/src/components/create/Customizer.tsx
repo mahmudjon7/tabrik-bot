@@ -23,6 +23,7 @@ import { PhoneFrame } from "@/components/templates/PhoneFrame";
 import { AmbientOrbs } from "@/components/ui/AmbientOrbs";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { Logo } from "@/components/ui/Logo";
+import { greetingTexts, isReadyText, voiceOf } from "@/lib/greetings";
 import { CATEGORY_LABELS, LEVEL_LABELS, tl } from "@/lib/i18n";
 import { MUSIC_TRACKS } from "@/lib/musicTracks";
 import { demoData } from "@/lib/templatesData";
@@ -71,7 +72,7 @@ function sanitizeDraft(raw: unknown, template: TemplateDef): InvitationData {
     hostLine: asString(source.hostLine, base.hostLine, 160),
     photos: sanitizePhotos(source.photos),
     coverPhoto: sanitizePhoto(source.coverPhoto) ?? undefined,
-    audience: sanitizeAudience(source.audience),
+    audience: sanitizeAudience(source.audience) ?? base.audience,
     bg: sanitizeBg(source.bg),
   };
 }
@@ -134,8 +135,16 @@ export function Customizer({ template }: { template: TemplateDef }) {
 
   const update = useCallback(<K extends keyof InvitationData,>(key: K, value: InvitationData[K]) => {
     touched.current = true;
-    setData((current) => ({ ...current, [key]: value }));
-  }, []);
+    setData((current) => {
+      const next = { ...current, [key]: value };
+      // Foydalanuvchi matnni o'zi yozmagan bo'lsa, tabrik yangi ismga moslanadi.
+      if (key === "names" && template.greeting) {
+        const voice = voiceOf(template);
+        if (isReadyText(current.message, voice, current.names)) next.message = greetingTexts(voice, next.names, lang)[0];
+      }
+      return next;
+    });
+  }, [lang, template]);
 
   const reset = useCallback(() => {
     touched.current = false;

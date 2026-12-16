@@ -57,7 +57,7 @@ export function OrigamiCover({ template, data, lang, onOpen, onSkip }: GateProps
               </span>
               <span className="mt-3 h-px w-14" style={{ background: `${theme.accent}66` }} />
               <span className="mt-3 text-[10px] uppercase tracking-[0.22em]" style={{ color: theme.muted }}>
-                {formatShortDate(data.date, lang)} · {data.venue.split(",")[0]}
+                {[formatShortDate(data.date, lang), data.venue.split(",")[0]].filter(Boolean).join(" · ")}
               </span>
               <span className="mt-5 text-[10px] uppercase tracking-[0.26em]" style={{ color: theme.accent }}>
                 {data.guestName}

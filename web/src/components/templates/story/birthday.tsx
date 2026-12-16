@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Music2, Play, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import { fireHeartConfetti } from "@/lib/celebrate";
 import {
@@ -16,6 +16,7 @@ import {
   playPaper,
   playStep,
 } from "@/lib/sfx";
+import { greetingWishes } from "@/lib/greetings";
 import { tl } from "@/lib/i18n";
 import type { Audience, InvitationData, L10n, Lang, TemplateDef } from "@/lib/types";
 import type { GateProps } from "../interactives/gate";
@@ -51,7 +52,7 @@ export const MOODS: Record<Audience, Mood> = {
     ],
   },
   girl: {
-    title: { uz: "Qizaloqqa", ru: "Девочке" },
+    title: { uz: "Go'zal qizga", ru: "Прекрасной девушке" },
     colors: ["#f58ac0", "#b79af2", "#8fd0f5", "#ffd166", "#f9a8d4", "#a5e3c4"],
     wishes: [
       { uz: "Malikadek baxtli bo'l", ru: "Будь счастлива, как принцесса" },
@@ -171,15 +172,65 @@ function fireworks(colors: string[]) {
   }
 }
 
+/** Oltita sovg'a: har biri ochilganda tilak, oxirida mushak. */
+export function WishBox({ theme, lang, colors, wishes, title }: { theme: TemplateDef["theme"]; lang: Lang; colors: string[]; wishes: L10n[]; title: string }) {
+  const [opened, setOpened] = useState<number[]>([]);
+  const openWish = (i: number) => {
+    if (opened.includes(i)) return;
+    playPaper();
+    const next = [...opened, i];
+    setOpened(next);
+    if (next.length === wishes.length) {
+      duckMusic(5000);
+      playMagic();
+      fireworks(colors);
+    }
+  };
+  const card = { background: theme.surface, borderColor: theme.border } as const;
+  return (
+    <div className="rounded-[1.8rem] border px-4 py-6 text-center shadow-glass" style={card}>
+      <p className="script-accent text-[1.7rem] leading-none" style={{ color: theme.accent }}>{title}</p>
+      <p className="mt-2 text-[11px]" style={{ color: theme.muted }}>
+        {opened.length < wishes.length
+          ? tl({ uz: `Sovg'alarni oching, oxirida mushak bor (${opened.length}/6)`, ru: `Откройте подарки, в конце салют (${opened.length}/6)` }, lang)
+          : tl({ uz: "Barcha tilaklar sizga!", ru: "Все пожелания — вам!" }, lang)}
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-2.5" style={{ perspective: 900 }}>
+        {wishes.map((wish, i) => {
+          const on = opened.includes(i);
+          return (
+            <motion.button key={wish.uz} type="button" onClick={() => openWish(i)} aria-label={on ? tl(wish, lang) : tl({ uz: `${i + 1}-sovg'a`, ru: `Подарок ${i + 1}` }, lang)} className="relative h-[92px] rounded-2xl outline-none focus-visible:ring-2" style={{ transformStyle: "preserve-3d" }} animate={{ rotateY: on ? 180 : 0 }} whileTap={{ scale: 0.95 }} transition={{ duration: 0.7, ease: [0.3, 0.9, 0.3, 1] }}>
+              <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-2xl" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", background: `linear-gradient(140deg, ${colors[i]}, ${colors[i]}bb)` }}>
+                <span className="absolute inset-y-0 left-1/2 w-3.5 -translate-x-1/2 bg-white/45" /><span className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 bg-white/45" />
+                <svg viewBox="-30 -20 60 40" width="54" className="relative" aria-hidden="true"><path d="M0 0C-12-18-30-14-26 0c2 12 18 10 26 0zM0 0c12-18 30-14 26 0-2 12-18 10-26 0z" fill="#fff" /><circle r="5" fill={colors[i]} /></svg>
+              </span>
+              <span className="absolute inset-0 flex items-center justify-center rounded-2xl border px-3 text-[11px] font-semibold leading-snug" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateY(180deg)", borderColor: colors[i], background: theme.dark ? "#2a2030" : "#fffdf9", color: theme.ink }}>{tl(wish, lang)}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+      {opened.length === wishes.length && (
+        <button type="button" onClick={() => { duckMusic(5000); fireworks(colors); }} className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-3 text-[10.5px] font-semibold text-white" style={{ background: theme.accent }}>
+          <Sparkles size={12} /> {tl({ uz: "Yana mushak otish", ru: "Ещё салют" }, lang)}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function BirthdayMagic({ template, data, lang }: { template: TemplateDef; data: InvitationData; lang: Lang }) {
   const { theme } = template;
   const mood = moodOf(data);
   const [note, setNote] = useState(0);
   const [hit, setHit] = useState<{ flower: number; key: number } | null>(null);
   const [auto, setAuto] = useState(false);
-  const [opened, setOpened] = useState<number[]>([]);
   const timers = useRef<number[]>([]);
   const name = data.names.split("&")[0].trim();
+  // Ona va qizlar uchun tilaklar ismga qarab tanlanadi
+  const wishes = useMemo(() => {
+    const voice = data.audience === "mom" || data.audience === "girl" ? data.audience : "friend";
+    return greetingWishes(voice, data.names) ?? mood.wishes;
+  }, [data.audience, data.names, mood]);
   const finished = note >= BIRTHDAY_LENGTH;
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
@@ -202,17 +253,6 @@ export function BirthdayMagic({ template, data, lang }: { template: TemplateDef;
       at += birthdayNoteMs(i);
     }
   };
-  const openWish = (i: number) => {
-    if (opened.includes(i)) return;
-    playPaper();
-    const next = [...opened, i];
-    setOpened(next);
-    if (next.length === mood.wishes.length) {
-      duckMusic(5000);
-      playMagic();
-      fireworks(mood.colors);
-    }
-  };
   const card = { background: theme.surface, borderColor: theme.border } as const;
 
   return (
@@ -221,7 +261,7 @@ export function BirthdayMagic({ template, data, lang }: { template: TemplateDef;
         <p className="script-accent text-[1.7rem] leading-none" style={{ color: theme.accent }}>{tl({ uz: "Gullar kuyi", ru: "Мелодия цветов" }, lang)}</p>
         <p className="mx-auto mt-2 max-w-[270px] text-[11px] leading-relaxed" style={{ color: theme.muted }}>
           {finished
-            ? tl({ uz: `Tug'ilgan kuningiz muborak, ${name}!`, ru: `С днём рождения, ${name}!` }, lang)
+            ? tl({ uz: `Tug'ilgan ${data.audience === "girl" ? "kuning" : "kuningiz"} muborak, ${name}!`, ru: `С днём рождения, ${name}!` }, lang)
             : tl({ uz: "Gullarni ketma-ket bosing — har biri bitta nota, birga tug'ilgan kun kuyi", ru: "Нажимайте на цветы — каждый это нота, вместе мелодия дня рождения" }, lang)}
         </p>
         <div className="mt-4 flex items-end justify-center">
@@ -244,33 +284,7 @@ export function BirthdayMagic({ template, data, lang }: { template: TemplateDef;
         </button>
       </div>
 
-      <div className="rounded-[1.8rem] border px-4 py-6 text-center shadow-glass" style={card}>
-        <p className="script-accent text-[1.7rem] leading-none" style={{ color: theme.accent }}>{data.audience ? tl(mood.title, lang) : tl({ uz: "Tilaklar qutisi", ru: "Коробка пожеланий" }, lang)}</p>
-        <p className="mt-2 text-[11px]" style={{ color: theme.muted }}>
-          {opened.length < mood.wishes.length
-            ? tl({ uz: `Sovg'alarni oching, oxirida mushak bor (${opened.length}/6)`, ru: `Откройте подарки, в конце салют (${opened.length}/6)` }, lang)
-            : tl({ uz: "Barcha tilaklar sizga!", ru: "Все пожелания — вам!" }, lang)}
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-2.5" style={{ perspective: 900 }}>
-          {mood.wishes.map((wish, i) => {
-            const on = opened.includes(i);
-            return (
-              <motion.button key={wish.uz} type="button" onClick={() => openWish(i)} aria-label={on ? tl(wish, lang) : tl({ uz: `${i + 1}-sovg'a`, ru: `Подарок ${i + 1}` }, lang)} className="relative h-[92px] rounded-2xl outline-none focus-visible:ring-2" style={{ transformStyle: "preserve-3d" }} animate={{ rotateY: on ? 180 : 0 }} whileTap={{ scale: 0.95 }} transition={{ duration: 0.7, ease: [0.3, 0.9, 0.3, 1] }}>
-                <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-2xl" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", background: `linear-gradient(140deg, ${mood.colors[i]}, ${mood.colors[i]}bb)` }}>
-                  <span className="absolute inset-y-0 left-1/2 w-3.5 -translate-x-1/2 bg-white/45" /><span className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 bg-white/45" />
-                  <svg viewBox="-30 -20 60 40" width="54" className="relative" aria-hidden="true"><path d="M0 0C-12-18-30-14-26 0c2 12 18 10 26 0zM0 0c12-18 30-14 26 0-2 12-18 10-26 0z" fill="#fff" /><circle r="5" fill={mood.colors[i]} /></svg>
-                </span>
-                <span className="absolute inset-0 flex items-center justify-center rounded-2xl border px-3 text-[11px] font-semibold leading-snug" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateY(180deg)", borderColor: mood.colors[i], background: theme.dark ? "#2a2030" : "#fffdf9", color: theme.ink }}>{tl(wish, lang)}</span>
-              </motion.button>
-            );
-          })}
-        </div>
-        {opened.length === mood.wishes.length && (
-          <button type="button" onClick={() => { duckMusic(5000); fireworks(mood.colors); }} className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-3 text-[10.5px] font-semibold text-white" style={{ background: theme.accent }}>
-            <Sparkles size={12} /> {tl({ uz: "Yana mushak otish", ru: "Ещё салют" }, lang)}
-          </button>
-        )}
-      </div>
+      <WishBox theme={theme} lang={lang} colors={mood.colors} wishes={wishes} title={data.audience ? tl(mood.title, lang) : tl({ uz: "Tilaklar qutisi", ru: "Коробка пожеланий" }, lang)} />
     </div>
   );
 }

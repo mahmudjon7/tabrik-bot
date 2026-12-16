@@ -25,6 +25,7 @@ export function ShareModal({
   const [url, setUrl] = useState("");
   const [id, setId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const template = getTemplate(templateId);
 
   // Taklifnoma serverga saqlanadi va qisqa havola beriladi; server javob bermasa eski uzun havola ishlaydi.
   useEffect(() => {
@@ -33,7 +34,7 @@ export function ShareModal({
     const origin = window.location.origin;
     setUrl("");
     setId(null);
-    saveInvite(templateId, data, data.coverPhoto ?? getTemplate(templateId)?.gallery?.cover)
+    saveInvite(templateId, data, data.coverPhoto ?? template?.gallery?.cover ?? (template?.photo ? `/cover/${template.photo}.jpg` : undefined))
       .then((saved) => {
         if (alive) setId(saved);
         return `${origin}/invite?c=${saved}`;
@@ -45,7 +46,7 @@ export function ShareModal({
     return () => {
       alive = false;
     };
-  }, [open, templateId, data]);
+  }, [open, templateId, data, template]);
 
   useEffect(() => {
     if (!open) setCopied(false);
@@ -80,13 +81,13 @@ export function ShareModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={t("share.title")}
+      title={template?.greeting ? (lang === "ru" ? "Отправить поздравление" : "Tabrikni yuborish") : t("share.title")}
       subtitle={t("share.desc")}
       className="sm:max-w-[460px]"
     >
       <div className="space-y-4">
         <div>
-          <label className="field-label">{t("share.link")}</label>
+          <label className="field-label">{template?.greeting ? (lang === "ru" ? "Ссылка поздравления" : "Tabrik havolasi") : t("share.link")}</label>
           <div className="flex items-center gap-2">
             <input
               readOnly
@@ -131,7 +132,7 @@ export function ShareModal({
           <p className="text-center text-[10px] leading-relaxed text-burgundy/50">
             <strong className="text-burgundy/70">{t("share.qr")}</strong>
             <br />
-            {t("share.qrHint")}
+            {template?.greeting ? (lang === "ru" ? "Наведите камеру, и поздравление откроется сразу." : "Telefon kamerasi bilan skanerlansa, tabrik darhol ochiladi.") : t("share.qrHint")}
           </p>
         </div>
 
@@ -158,8 +159,8 @@ export function ShareModal({
 
         <p className="text-center text-[8.5px] uppercase tracking-[0.16em] text-burgundy/30">
           {lang === "ru"
-            ? "Приглашение и фото хранятся на сервере"
-            : "Taklifnoma va rasmlar serverda saqlanadi"}
+            ? "Всё сохраняется на сервере"
+            : "Hammasi serverda saqlanadi"}
         </p>
       </div>
     </Modal>

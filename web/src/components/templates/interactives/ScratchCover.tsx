@@ -15,7 +15,7 @@ export function ScratchCover({ template, data, lang, onOpen, onSkip }: GateProps
       <div className="w-full max-w-[390px] text-center">
         <GateMonogram template={template} size={54} />
         <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.4em]" style={{ color: theme.accent }}>
-          {t("cover.revealDate", lang)}
+          {template.greeting ? (lang === "ru" ? "Для вас" : "Siz uchun") : t("cover.revealDate", lang)}
         </p>
         <h2 className="serif-display mt-2 text-3xl font-medium" style={{ color: theme.ink }}>
           {data.names}
@@ -35,13 +35,13 @@ export function ScratchCover({ template, data, lang, onOpen, onSkip }: GateProps
           >
             <div className="flex h-full flex-col items-center justify-center gap-2">
               <span className="text-[9px] uppercase tracking-[0.35em]" style={{ color: theme.accent }}>
-                {t("invite.saveDate", lang)}
+                {template.greeting ? data.eventTitle : t("invite.saveDate", lang)}
               </span>
               <span className="serif-display text-[2.1rem] font-semibold leading-tight" style={{ color: theme.ink }}>
                 {formatDateLong(data.date, lang)}
               </span>
               <span className="text-sm font-medium" style={{ color: theme.accent }}>
-                {formatTime(data.date)}
+                {template.greeting ? data.names : formatTime(data.date)}
               </span>
               <span className="mt-1 text-xs" style={{ color: theme.muted }}>
                 {data.venue}

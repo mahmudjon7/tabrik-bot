@@ -34,6 +34,9 @@ export const markOpened = (id: string) => request("POST", `/api/cards/${id}/open
 export const sendRsvp = (id: string, body: { name: string; status: "yes" | "no"; people: number; note: string }) =>
   request("POST", `/api/cards/${id}/rsvp`, body);
 
+/** Tabrik olgan odamning javobi egasiga botdan boradi. */
+export const sendReply = (id: string, body: { name: string; text: string }) => request("POST", `/api/cards/${id}/reply`, body);
+
 type BotConfig = { bot: string; inline?: boolean; direct?: boolean; admin?: boolean };
 let configRequest: Promise<BotConfig> | null = null;
 /** Bot nomi va imkoniyatlari; bot ulanmagan bo'lsa nom bo'sh. */

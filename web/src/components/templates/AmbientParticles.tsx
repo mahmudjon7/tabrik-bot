@@ -54,8 +54,9 @@ export function AmbientParticles({
   const count = COUNTS[level];
   const particles = useMemo(() => makeParticles(`${category}-${level}`, count), [category, level, count]);
 
+  const birthday = category === "birthday" || category === "mom" || category === "girl";
   const palette =
-    category === "birthday"
+    birthday
         ? [accent, "#E4573D", "#F2C14E", "#7FB7BE", "#B48EAD"]
         : category === "celebration"
           ? [accent, "#E2C98F", "#F5E7C0", "#D9B872"]
@@ -82,7 +83,7 @@ export function AmbientParticles({
           ["--amb-opacity" as string]: particle.opacity,
         } as CSSProperties;
 
-        if (category === "birthday") {
+        if (birthday) {
           return (
             <span
               key={index}

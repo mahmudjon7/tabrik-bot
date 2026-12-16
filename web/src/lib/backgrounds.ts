@@ -1,25 +1,8 @@
-import { theme } from "./templatesData";
+import { photoTheme, theme } from "./theme";
 import type { BackdropKind, InvitationData, L10n, TemplateDef } from "./types";
 
 /** Muharrirdagi "Orqa fon" tanlovi. Fon bilan birga matn ranglari ham almashadi, shunda yozuv doim o'qiladi. */
 export type Background = { id: string; name: L10n; swatch: string; theme: TemplateDef["theme"]; backdrop: BackdropKind };
-
-const SCRIM = "linear-gradient(180deg,rgba(8,6,16,.5) 0%,rgba(8,6,16,.34) 42%,rgba(8,6,16,.68) 100%)";
-
-function photoTheme(url: string, accent: string, base: string): TemplateDef["theme"] {
-  return theme({
-    dark: true,
-    background: `${SCRIM}, url("${url}") center / cover no-repeat, ${base}`,
-    ink: "#FFF8EF",
-    accent,
-    muted: "rgba(255,246,236,0.78)",
-    surface: "rgba(12,8,20,0.42)",
-    surfaceStrong: "rgba(12,8,20,0.6)",
-    accentSoft: "rgba(255,255,255,0.1)",
-    border: "rgba(255,255,255,0.24)",
-    glow: `${accent}66`,
-  });
-}
 
 const photo = (id: string, file: string, uz: string, ru: string, accent: string, base: string, backdrop: BackdropKind): Background => ({
   id,

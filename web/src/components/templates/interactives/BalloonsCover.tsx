@@ -61,7 +61,7 @@ export function BalloonsCover({ template, data, lang, onOpen, onSkip }: GateProp
           {data.names}
         </p>
         <p className="mt-1 text-[8.5px] uppercase tracking-[0.26em]" style={{ color: theme.muted }}>
-          {formatShortDate(data.date, lang)} · {data.venue.split(",")[0]}
+          {[formatShortDate(data.date, lang), data.venue.split(",")[0]].filter(Boolean).join(" · ")}
         </p>
 
         <div className="relative mx-auto mt-6 grid max-w-[300px] grid-cols-3 gap-x-2 gap-y-1">

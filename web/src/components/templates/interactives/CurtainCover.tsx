@@ -97,7 +97,7 @@ export function CurtainCover({ template, data, lang, onOpen, onSkip }: GateProps
           {data.names}
         </h2>
         <p className="mt-3 text-[10px] uppercase tracking-[0.34em] text-ivory/60">
-          {formatShortDate(data.date, lang)} · {data.venue.split(",")[0]}
+          {[formatShortDate(data.date, lang), data.venue.split(",")[0]].filter(Boolean).join(" · ")}
         </p>
         <button
           type="button"

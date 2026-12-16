@@ -134,6 +134,9 @@ export function ScrollGate(gate: GateProps) {
   const arrow = useTransform(p, [0, 0.4], [1, 0]);
   const { data, lang, template } = gate;
   const { accent, ink } = template.theme;
+  // Qorong'i fonda ham qog'ozdagi yozuv o'qilsin
+  const pen = template.theme.dark ? "#3a2418" : ink;
+  const line = template.theme.dark ? "#a06a2c" : accent;
   const [first, second] = data.names.split("&").map((s) => s.trim());
   return (
     <StoryFrame
@@ -148,12 +151,12 @@ export function ScrollGate(gate: GateProps) {
         </defs>
         <g clipPath="url(#paperClip)">
           <rect x="52" y="34" width="216" height="212" fill="#fffdf2" stroke={accent} strokeOpacity=".4" />
-          <OliveSprig flip={1} color={accent} /><OliveSprig flip={-1} color={accent} />
-          <g textAnchor="middle" fill={ink} fontFamily="'Cormorant Garamond',serif" fontSize="31" fontWeight="600">
+          <OliveSprig flip={1} color={line} /><OliveSprig flip={-1} color={line} />
+          <g textAnchor="middle" fill={pen} fontFamily="'Cormorant Garamond',serif" fontSize="31" fontWeight="600">
             <text x="160" y={second ? 118 : 148}>{first}</text>
-            {second && <text x="160" y="148" fontSize="23" fill={accent} fontFamily="'Great Vibes',cursive">{lang === "ru" ? "и" : "va"}</text>}
+            {second && <text x="160" y="148" fontSize="23" fill={line} fontFamily="'Great Vibes',cursive">{lang === "ru" ? "и" : "va"}</text>}
             {second && <text x="160" y="182">{second}</text>}
-            <text x="160" y="216" fontSize="13" letterSpacing="2" fill={accent}>{data.date.slice(0, 10).split("-").reverse().join(".")}</text>
+            <text x="160" y="216" fontSize="13" letterSpacing="2" fill={line}>{data.date.slice(0, 10).split("-").reverse().join(".")}</text>
           </g>
         </g>
         <rect x="40" y="22" width="240" height="18" rx="9" fill="url(#rod)" /><circle cx="38" cy="31" r="8" fill={accent} /><circle cx="282" cy="31" r="8" fill={accent} />
@@ -189,7 +192,7 @@ export function RoseGate(gate: GateProps) {
   const { accent, ink } = gate.template.theme;
   return (
     <StoryFrame
-      gate={gate} kind="sheer" opening={opening} done={done} ink={ink} accent="#a9746c"
+      gate={gate} kind="sheer" opening={opening} done={done} ink={gate.template.theme.dark ? "#4a2a26" : ink} accent="#a9746c"
       tint="linear-gradient(180deg,#fff,#f6e9e5)"
       hint={{ uz: "G'unchani yuqoriga torting — atirgul ochiladi", ru: "Потяните бутон вверх — роза раскроется" }}
     >
@@ -267,7 +270,7 @@ export function PearlGate(gate: GateProps) {
   const { accent, ink } = gate.template.theme;
   return (
     <StoryFrame
-      gate={gate} kind="lift" opening={opening} done={done} ink={ink} accent="#94835f"
+      gate={gate} kind="lift" opening={opening} done={done} ink={gate.template.theme.dark ? "#4a3a2c" : ink} accent="#94835f"
       tint="linear-gradient(170deg,#fffefb,#efebe4 55%,#ddd5c8)"
       hint={{ uz: "Marvaridni chig'anoq ichiga tushiring", ru: "Опустите жемчужину в раковину" }}
     >
@@ -435,7 +438,7 @@ export function PetalsGate(gate: GateProps) {
         <p className="script-accent text-[1.6rem] text-[#D9B872]">{data.eventTitle}</p>
         <h2 className="serif-display mt-2 text-[2.2rem] font-medium leading-tight">{data.names}</h2>
         <motion.p animate={{ opacity: [0.55, 1, 0.55] }} transition={{ duration: 2.4, repeat: Infinity }} className="mt-5 text-[11px] font-semibold leading-relaxed">
-          {tl({ uz: "Gulbarglarni barmog'ingiz bilan surib tashlang — ostida taklifnoma bor", ru: "Смахните лепестки пальцем — под ними приглашение" }, lang)}
+          {tl(template.greeting ? { uz: "Gulbarglarni barmog'ingiz bilan surib tashlang — ostida tabrik bor", ru: "Смахните лепестки пальцем — под ними поздравление" } : { uz: "Gulbarglarni barmog'ingiz bilan surib tashlang — ostida taklifnoma bor", ru: "Смахните лепестки пальцем — под ними приглашение" }, lang)}
         </motion.p>
       </motion.div>
       {!done && (
@@ -521,7 +524,7 @@ export function ButterflyGate(gate: GateProps) {
   const { accent, ink, background } = gate.template.theme;
   return (
     <StoryFrame
-      gate={gate} kind="iris" at={[68, 52]} opening={opening} done={done} ink={ink} accent="#c0607f" tint={background}
+      gate={gate} kind="iris" at={[68, 52]} opening={opening} done={done} ink={ink} accent={gate.template.theme.dark ? accent : "#c0607f"} tint={background}
       hint={{ uz: "Kapalakni gulga uchiring — bahor ochiladi", ru: "Доведите бабочку до цветка — расцветёт весна" }}
     >
       <DragStage dx={168} dy={-124} p={p} done={done} onDone={finish} label={tl({ uz: "Kapalakni gulga torting", ru: "Доведите бабочку до цветка" }, gate.lang)}>

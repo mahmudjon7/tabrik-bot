@@ -312,6 +312,9 @@ func (b *Bot) handle(u update) {
 		case m[1] == "w":
 			text = fmt.Sprintf("🎈 <b>%s</b> <b>%s</b> uchun tabrik tayyorlayapti.\n\nUnga o'z tilagingizni qo'shing — u sharlarni yorib, hammasini o'qiydi!", esc(or(d.From, "Do'stingiz")), esc(d.To))
 			label, suffix = "✍️ Tilak qo'shish", "?w="+c.ID
+		case isGreeting(c) && d.Invite != nil:
+			text = fmt.Sprintf("💐 <b>%s</b>, sizga tabrik keldi!\n\n%s\n%s\n\nOchib ko'ring, ichida siz uchun maxsus so'zlar bor ✨", esc(d.Invite.Names), esc(d.Invite.EventTitle), esc(d.Invite.HostLine))
+			label, suffix = "🎁 Tabrikni ochish", "?c="+c.ID
 		case c.Kind == "invite":
 			text = fmt.Sprintf("💌 Sizga taklifnoma keldi!\n\n<b>%s</b>\n%s\n\nOching va kelish-kelmasligingizni bildiring.", esc(d.Invite.Names), esc(d.Invite.EventTitle))
 			label, suffix = "💌 Taklifnomani ochish", "?c="+c.ID
@@ -339,8 +342,8 @@ func (b *Bot) handle(u update) {
 		return
 	}
 	if m != nil || u.Message.Text != "" {
-		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>BlissDay</b> — 24 ta nafis raqamli taklifnoma.\n\n" +
-			"💍 To'y va nikoh\n🎂 Tug'ilgan kun\n🎉 Bayram va sunnat to'yi\n\n" +
+		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>BlissDay</b> — 52 ta nafis raqamli taklifnoma va tabrik.\n\n" +
+			"💍 To'y va nikoh\n🌷 Onajonlar uchun tabriklar\n👑 Qizlar uchun tabriklar\n🎂 Tug'ilgan kun\n🎉 Milliy bayramlar\n\n" +
 			"Musiqa, xarita, kunlar sanog'i va mehmonlar javobi ichida.\n" +
 			"Hammasi bepul. Boshlash uchun tugmani bosing 👇"}
 		if b.https() {
@@ -380,6 +383,9 @@ func (b *Bot) openURL(prefix, id string) string {
 	return "https://t.me/" + b.Username() + "?start=" + prefix + "_" + id
 }
 
+// Tabrik shablonlarida joy va mehmonlar javobi yo'q (web/src/lib/greetingTemplates.ts).
+func isGreeting(c *Card) bool { return strings.HasPrefix(c.Theme, "tabrik-") }
+
 // Tabrik kartasi (rasm + matn + "ochish" tugmasi) — inline javob ham, shareMessage ham shuni ishlatadi.
 func (b *Bot) cardResult(c *Card) map[string]any {
 	d := c.Data
@@ -402,6 +408,10 @@ func (b *Bot) cardResult(c *Card) map[string]any {
 		title = or(d.Invite.EventTitle, "Taklifnoma") + ": " + d.Invite.Names
 		caption = fmt.Sprintf("💌 <b>%s</b>\n%s\n\nSizni taklif qilamiz! Ochib, kelish-kelmasligingizni bildiring:", esc(d.Invite.Names), esc(d.Invite.EventTitle))
 		btn = "💌 Taklifnomani ochish"
+		if isGreeting(c) {
+			caption = fmt.Sprintf("💐 <b>%s</b>, sizga tabrik bor!\n%s\n%s\n\n🎁 Ochish uchun pastdagi tugmani bosing:", esc(d.Invite.Names), esc(d.Invite.EventTitle), esc(d.Invite.HostLine))
+			btn = "🎁 Tabrikni ochish"
+		}
 		photo = b.inviteCover(c)
 		thumb = photo
 	}

@@ -40,8 +40,8 @@ const C: Record<string, L10n> = {
   "common.loading": { uz: "Yuklanmoqda…", ru: "Загрузка…" },
 
   "free.badge": {
-    uz: "Barcha 24 ta shablon hamma uchun mutlaqo bepul!",
-    ru: "Все 24 абсолютно бесплатны для всех!",
+    uz: "Barcha 52 ta shablon hamma uchun mutlaqo bepul!",
+    ru: "Все 52 абсолютно бесплатны для всех!",
   },
   "free.sub": {
     uz: "To'lov yo'q. Obuna yo'q. Yashirin bloklar yo'q — faqat nafis taklifnomalar.",
@@ -53,14 +53,14 @@ const C: Record<string, L10n> = {
   "hero.titleAccent": { uz: "nafis", ru: "изящного" },
   "hero.title2": { uz: "taklifnomaga loyiq", ru: "приглашения достоин" },
   "hero.desc": {
-    uz: "To'y, nikoh, tug'ilgan kun va bayramlar uchun qo'lda ishlangan 24 ta jonli shablon. Ism va sanani kiriting — barcha taklifnomalar ko'z oldingizda o'zgaradi.",
-    ru: "24 живых шаблона ручной работы для свадеб, никоха, дней рождения и праздников. Введите имена и дату — все приглашения изменятся на ваших глазах.",
+    uz: "To'y, nikoh, tug'ilgan kun va bayramlar uchun qo'lda ishlangan 52 ta jonli shablon. Ism va sanani kiriting — barcha taklifnomalar ko'z oldingizda o'zgaradi.",
+    ru: "52 живых шаблона ручной работы для свадеб, никоха, дней рождения и праздников. Введите имена и дату — все приглашения изменятся на ваших глазах.",
   },
   "hero.cta": { uz: "Shablonni olish", ru: "Взять шаблон" },
   "hero.secondary": { uz: "Shablonlarni ko'rish", ru: "Смотреть шаблоны" },
   "hero.note": { uz: "Ro'yxatdan o'tish shart emas", ru: "Регистрация не нужна" },
   "hero.phoneCaption": { uz: "Jonli ko'rinish", ru: "Живой просмотр" },
-  "hero.stat1": { uz: "24", ru: "24" },
+  "hero.stat1": { uz: "52", ru: "52" },
   "hero.stat1label": { uz: "noyob shablon", ru: "уникальных шаблонов" },
   "hero.stat2": { uz: "12", ru: "12" },
   "hero.stat2label": { uz: "musiqa treki", ru: "музыкальных треков" },
@@ -82,8 +82,8 @@ const C: Record<string, L10n> = {
   },
   "catalog.liveTitle": { uz: "Jonli ism sinovi", ru: "Живая примерка имён" },
   "catalog.liveDesc": {
-    uz: "Ism va sanani yozing — quyidagi barcha 24 ta shablon shu zumda o'zgaradi.",
-    ru: "Введите имена и дату — все 24 шаблона ниже мгновенно изменятся.",
+    uz: "Ism va sanani yozing — quyidagi barcha 52 ta shablon shu zumda o'zgaradi.",
+    ru: "Введите имена и дату — все 52 шаблона ниже мгновенно изменятся.",
   },
   "catalog.namesLabel": { uz: "Juftlik / qahramon ismi", ru: "Имена пары / героя" },
   "catalog.namesPlaceholder": { uz: "Jasur & Madina", ru: "Жасур и Мадина" },
@@ -114,7 +114,9 @@ const C: Record<string, L10n> = {
 
   "cat.wedding": { uz: "To'y & Nikoh", ru: "Свадьба и никох" },
   "cat.birthday": { uz: "Tug'ilgan kun", ru: "День рождения" },
-  "cat.celebration": { uz: "Bayram & Marosim", ru: "Праздники и обряды" },
+  "cat.mom": { uz: "Onalar uchun", ru: "Для мам" },
+  "cat.girl": { uz: "Qizlar uchun", ru: "Для девушек" },
+  "cat.celebration": { uz: "Milliy bayramlar", ru: "Национальные праздники" },
 
   "level.calm": { uz: "Sokin & Minimalist", ru: "Спокойный и минимализм" },
   "level.medium": { uz: "O'rtacha Animatsiya", ru: "Средняя анимация" },
@@ -126,7 +128,7 @@ const C: Record<string, L10n> = {
   "how.eyebrow": { uz: "Uch qadam", ru: "Три шага" },
   "how.title": { uz: "Taklifnoma bir necha daqiqada", ru: "Приглашение за несколько минут" },
   "how.1.title": { uz: "Shablonni tanlang", ru: "Выберите шаблон" },
-  "how.1.desc": { uz: "24 ta nafis dizayndan kayfiyatingizga mosini tanlang.", ru: "Выберите из 24 изящных дизайнов под ваше настроение." },
+  "how.1.desc": { uz: "52 ta nafis dizayndan kayfiyatingizga mosini tanlang.", ru: "Выберите из 52 изящных дизайнов под ваше настроение." },
   "how.2.title": { uz: "Ma'lumotni kiriting", ru: "Заполните данные" },
   "how.2.desc": { uz: "Ism, sana, manzil, dastur va musiqani jonli muharrirda sozlang.", ru: "Настройте имена, дату, адрес, программу и музыку в живом редакторе." },
   "how.3.title": { uz: "Havolani ulashing", ru: "Поделитесь ссылкой" },
@@ -163,7 +165,7 @@ const C: Record<string, L10n> = {
   "create.section.basics": { uz: "Asosiy ma'lumotlar", ru: "Основные данные" },
   "create.section.basicsHint": { uz: "Mehmon birinchi bo'lib shuni ko'radi.", ru: "Гость увидит это первым." },
   "create.section.birthdayHint": {
-    uz: "Bitta ism kiriting: mehmon taklifnomani faqat ko'radi, tahrirlay olmaydi.",
+    uz: "Bitta ism kiriting: havolani olgan odam faqat ko'radi, tahrirlay olmaydi.",
     ru: "Введите одно имя: гость только смотрит приглашение и не может его менять.",
   },
   "create.field.birthdayName": { uz: "Tug'ilgan kun egasining ismi", ru: "Имя именинника(цы)" },
@@ -235,8 +237,8 @@ const C: Record<string, L10n> = {
 
   "share.title": { uz: "Taklifnomani ulashish", ru: "Поделиться приглашением" },
   "share.desc": {
-    uz: "Taklifnoma va yuklangan rasmlar serverda saqlanadi.",
-    ru: "Приглашение и загруженные фото хранятся на сервере.",
+    uz: "Matn va yuklangan rasmlar serverda saqlanadi.",
+    ru: "Текст и загруженные фото хранятся на сервере.",
   },
   "share.link": { uz: "Taklifnoma havolasi", ru: "Ссылка приглашения" },
   "share.copy": { uz: "Havolani nusxalash", ru: "Скопировать ссылку" },
@@ -292,12 +294,12 @@ const C: Record<string, L10n> = {
   "invite.templatePreview": { uz: "Shablon ko'rinishi", ru: "Просмотр шаблона" },
   "invite.livePreview": { uz: "Jonli ko'rinish", ru: "Живой просмотр" },
 
-  "cover.open": { uz: "Taklifnomani oching", ru: "Откройте приглашение" },
+  "cover.open": { uz: "Ochish", ru: "Открыть" },
   "cover.tap": { uz: "Ochish uchun bosing", ru: "Нажмите, чтобы открыть" },
   "cover.tapHold": { uz: "Muhrni bosib ushlab turing", ru: "Нажмите и удерживайте печать" },
   "cover.hold": { uz: "Ushlab turing", ru: "Удерживайте" },
   "cover.holdTitle": { uz: "Muhrni bosib ushlang", ru: "Нажмите и удерживайте" },
-  "cover.holdHint": { uz: "Barmog'ingizni 2 soniya ushlab turing — taklifnoma ochiladi", ru: "Удерживайте палец 2 секунды — приглашение откроется" },
+  "cover.holdHint": { uz: "Barmog'ingizni 2 soniya ushlab turing — sahna ochiladi", ru: "Удерживайте палец 2 секунды — сцена откроется" },
   "cover.holdDone": { uz: "Ochildi!", ru: "Открыто!" },
   "cover.swipeTitle": { uz: "O'ngga suring", ru: "Сдвиньте вправо" },
   "cover.swipeHint": { uz: "Oltin qulfni o'ngga surib oching", ru: "Сдвиньте золотой замок вправо, чтобы открыть" },
@@ -360,6 +362,8 @@ const C: Record<string, L10n> = {
 export const CATEGORY_LABELS: Record<Category, L10n> = {
   wedding: C["cat.wedding"],
   birthday: C["cat.birthday"],
+  mom: C["cat.mom"],
+  girl: C["cat.girl"],
   celebration: C["cat.celebration"],
 };
 

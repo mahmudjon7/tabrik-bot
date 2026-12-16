@@ -2,7 +2,10 @@ export type Lang = "uz" | "ru";
 
 export type L10n = { uz: string; ru: string };
 
-export type Category = "wedding" | "birthday" | "celebration";
+export type Category = "wedding" | "birthday" | "mom" | "girl" | "celebration";
+
+/** Milliy bayramlar. */
+export type HolidayId = "navroz" | "ramazon" | "qurbon" | "mustaqillik" | "ustoz" | "yangiyil" | "himoyachi" | "konstitutsiya" | "til";
 
 export type Level = "calm" | "medium" | "rich";
 
@@ -31,7 +34,11 @@ export type Mechanic =
   | "lanterns"
   | "butterfly"
   | "cord"
-  | "bouquet";
+  | "bouquet"
+  | "letters"
+  | "crown"
+  | "clock"
+  | "sumalak";
 
 /** Shablon ortidagi jonli manzara turi. */
 export type BackdropKind = "floral" | "stars" | "aurora" | "clouds" | "bokeh" | "hearts" | "petals" | "none";
@@ -139,6 +146,11 @@ export type TemplateDef = {
   secondary?: "scratch";
   theme: TemplateTheme;
   backdrop?: BackdropKind;
+  /** Tabrik: joy, vaqt, dastur va mehmonlar javobi yo'q, matni ismga qarab tanlanadi. */
+  greeting?: boolean;
+  holiday?: HolidayId;
+  /** public/bg dagi fon surati nomi. */
+  photo?: string;
   gallery?: TemplateGallery;
   trackId: string;
   demo: {

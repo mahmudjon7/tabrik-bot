@@ -79,7 +79,7 @@ export function SwipeCover({ template, data, lang, onOpen, onSkip }: GateProps) 
               <p className="script-accent text-[1.1rem] text-champagne-light">{data.eventTitle}</p>
               <p className="serif-display mt-1 text-[1.7rem] font-medium leading-none text-shadow-soft">{data.names}</p>
               <p className="mt-1.5 text-[8px] uppercase tracking-[0.28em] text-white/65">
-                {formatShortDate(data.date, lang)} · {data.venue.split(",")[0]}
+                {[formatShortDate(data.date, lang), data.venue.split(",")[0]].filter(Boolean).join(" · ")}
               </p>
             </div>
           </div>

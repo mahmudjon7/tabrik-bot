@@ -6,14 +6,14 @@ import { useMemo, useState } from "react";
 import { useLang } from "@/components/providers/LanguageProvider";
 import { MiniInvitation } from "@/components/templates/MiniInvitation";
 import { CATEGORY_LABELS, LEVEL_LABELS, LEVEL_SHORT, t as translate, tl } from "@/lib/i18n";
-import { TEMPLATES } from "@/lib/templatesData";
+import { CATEGORY_COUNTS, TEMPLATES } from "@/lib/templatesData";
 import { cn } from "@/lib/cn";
 import type { Category, Level } from "@/lib/types";
 
 type CategoryFilter = "all" | Category;
 type LevelFilter = "all" | Level;
 
-const CATEGORIES: Category[] = ["wedding", "birthday", "celebration"];
+const CATEGORIES: Category[] = ["wedding", "mom", "girl", "birthday", "celebration"];
 const LEVELS: Level[] = ["calm", "medium", "rich"];
 
 export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) {
@@ -63,7 +63,7 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
   const suggestions = [
     { label: "Jasur & Madina", value: "Jasur & Madina" },
     { label: "Aziz & Malika", value: "Aziz & Malika" },
-    { label: "Dilnoza", value: "Dilnoza" },
+    { label: "Nodira", value: "Nodira" },
   ];
 
   return (
@@ -192,7 +192,7 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
                     : "border-burgundy/10 bg-white/60 text-burgundy/60 hover:border-burgundy/25",
                 )}
               >
-                {tl(CATEGORY_LABELS[item], lang)}
+                {tl(CATEGORY_LABELS[item], lang)} <span className="opacity-60">{CATEGORY_COUNTS[item]}</span>
               </button>
             ))}
           </div>
@@ -328,7 +328,7 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
         )}
 
         <p className="mt-7 text-center text-[9px] uppercase tracking-[0.18em] text-burgundy/30">
-          {translate("free.badge", lang)} · 24 / 24
+          {translate("free.badge", lang)} · {TEMPLATES.length} / {TEMPLATES.length}
         </p>
       </div>
     </section>

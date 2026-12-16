@@ -19,12 +19,17 @@ export function MiniInvitation({
   className?: string;
 }) {
   const { theme } = template;
-  const shownNames = names?.trim() || template.demo.names;
+  const shownNames = names?.trim() || (lang === "ru" && template.demo.namesRu) || template.demo.names;
   const shownDate = date || template.demo.date;
   const parts = shownNames.split(/\s*(?:&|va|и|\+)\s*/i).filter(Boolean);
   const level = tl(LEVEL_SHORT[template.level], lang);
   const eventTitle = lang === "ru" && template.demo.eventTitleRu ? template.demo.eventTitleRu : template.demo.eventTitle;
   const cover = template.gallery?.cover;
+  const place = template.greeting
+    ? (lang === "ru" && template.demo.hostLineRu) || template.demo.hostLine
+    : `${formatTime(shownDate)} · ${template.demo.venue.split(",")[0]}`;
+  // Katalogda yengil surat yetarli
+  const background = template.photo ? theme.background.replace("/bg/", "/bg/sm/") : theme.background;
 
   if (cover) {
     return (
@@ -86,7 +91,7 @@ export function MiniInvitation({
             <span className="h-px w-5 bg-white/40" />
           </div>
           <span className="mt-1 max-w-full truncate text-[6.5px] uppercase tracking-[0.12em] text-white/65">
-            {formatTime(shownDate)} · {template.demo.venue.split(",")[0]}
+            {place}
           </span>
         </div>
 
@@ -105,7 +110,7 @@ export function MiniInvitation({
   return (
     <div
       className={cn("relative flex h-full w-full flex-col overflow-hidden rounded-[1.25rem] border p-3.5", className)}
-      style={{ background: theme.background, borderColor: `${theme.accent}44`, color: theme.ink }}
+      style={{ background, borderColor: `${theme.accent}44`, color: theme.ink }}
       data-dark={theme.dark ? "true" : "false"}
     >
       <MotifArt motif={template.motif} theme={theme} opacity={0.5} />
@@ -132,7 +137,7 @@ export function MiniInvitation({
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center py-3 text-center">
-        <span className="script-accent max-w-full truncate text-[0.95rem] leading-none" style={{ color: theme.accent }}>
+        <span className="script-accent line-clamp-2 max-w-full text-[0.95rem] leading-tight" style={{ color: theme.accent }}>
           {eventTitle}
         </span>
         <div className="mt-2 flex w-full flex-col items-center">
@@ -157,8 +162,8 @@ export function MiniInvitation({
           </span>
           <span className="h-px w-5" style={{ background: `${theme.accent}55` }} />
         </div>
-        <span className="mt-1 max-w-full truncate px-2 text-[6.5px] uppercase tracking-[0.12em]" style={{ color: theme.muted }}>
-          {formatTime(shownDate)} · {template.demo.venue.split(",")[0]}
+        <span className={cn("mt-1 max-w-full px-2 text-[6.5px] uppercase tracking-[0.12em]", !template.greeting && "truncate")} style={{ color: theme.muted }}>
+          {place}
         </span>
         <div className="mt-2.5">
           <MotifDivider motif={template.motif} theme={theme} />

@@ -14,6 +14,7 @@ import { SwipeCover } from "./SwipeCover";
 import { BalloonsCover } from "./BalloonsCover";
 import { MoonGate, SilkGate, ScrollGate, RoseGate, RingsGate, PearlGate, MihrabGate, KeyGate, PetalsGate, LanternGate, ButterflyGate, CordGate } from "../story/wedding";
 import { BouquetGate } from "../story/birthday";
+import { ClockGate, CrownGate, LettersGate, SumalakGate } from "../story/greeting";
 
 export function CoverGate(props: GateProps) {
   switch (props.template.mechanic) {
@@ -65,6 +66,14 @@ export function CoverGate(props: GateProps) {
       return <CordGate {...props} />;
     case "bouquet":
       return <BouquetGate {...props} />;
+    case "letters":
+      return <LettersGate {...props} />;
+    case "crown":
+      return <CrownGate {...props} />;
+    case "clock":
+      return <ClockGate {...props} />;
+    case "sumalak":
+      return <SumalakGate {...props} />;
     default:
       return null;
   }

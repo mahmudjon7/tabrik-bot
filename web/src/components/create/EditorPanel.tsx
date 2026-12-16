@@ -23,6 +23,7 @@ import { AUDIENCES, MOODS } from "@/components/templates/story/birthday";
 import { BackgroundPicker } from "@/components/create/BackgroundPicker";
 import { TrackSelector } from "@/components/create/TrackSelector";
 import { formatTime } from "@/lib/format";
+import { greetingTexts, isReadyText, voiceOf } from "@/lib/greetings";
 import { CATEGORY_LABELS, LEVEL_LABELS, tl } from "@/lib/i18n";
 import type { InvitationData, TemplateDef } from "@/lib/types";
 
@@ -67,7 +68,14 @@ export function EditorPanel({
   onReset: () => void;
 }) {
   const { lang, t } = useLang();
-  const isBirthday = template.category === "birthday";
+  const ru = lang === "ru";
+  const greeting = Boolean(template.greeting);
+  const isBirthday = template.category === "birthday" || template.category === "mom" || template.category === "girl";
+  const voice = voiceOf(template);
+  const nextText = () => {
+    const texts = greetingTexts(voice, data.names, lang);
+    update("message", texts[(texts.indexOf(data.message) + 1) % texts.length]);
+  };
   const datePart = data.date.slice(0, 10);
   const timePart = formatTime(data.date);
 
@@ -124,7 +132,7 @@ export function EditorPanel({
         hint={isBirthday ? t("create.section.birthdayHint") : t("create.section.basicsHint")}
       >
         <div className="space-y-3">
-          {isBirthday && (
+          {isBirthday && !greeting && (
             <div>
               <p className="field-label">{lang === "ru" ? "Для кого" : "Kimga"}</p>
               <div className="grid grid-cols-2 gap-2">
@@ -154,12 +162,12 @@ export function EditorPanel({
               className="field"
               value={data.eventTitle}
               onChange={(event) => update("eventTitle", event.target.value)}
-              placeholder="Nikoh to'yi"
+              placeholder={greeting ? "Tug'ilgan kuningiz muborak" : "Nikoh to'yi"}
               maxLength={80}
             />
           </div>
           <div>
-            <label className="field-label">{t(isBirthday ? "create.field.birthdayName" : "create.field.names")}</label>
+            <label className="field-label">{greeting ? (ru ? "Кому (имя)" : "Kimga (ismi)") : t(isBirthday ? "create.field.birthdayName" : "create.field.names")}</label>
             <input
               className="field font-medium"
               value={data.names}
@@ -168,15 +176,17 @@ export function EditorPanel({
               maxLength={80}
             />
             <p className="mt-1 text-[8.5px] text-burgundy/35">
-              {isBirthday
+              {greeting
+                ? ru ? "Слова поздравления меняются вместе с именем" : "Ism o'zgarsa, tabrik so'zlari ham o'zgaradi"
+                : isBirthday
                 ? t("create.field.birthdayHint")
                 : lang === "ru"
                   ? "Разделяйте имена символом &"
                   : "Ismlarni & belgisi bilan ajrating"}
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
+          <div className={greeting ? "" : "grid gap-3 sm:grid-cols-2"}>
+            {!greeting && <div>
               <label className="field-label">{t("create.field.guestName")}</label>
               <input
                 className="field"
@@ -185,14 +195,14 @@ export function EditorPanel({
                 placeholder={t("create.field.guestHint")}
                 maxLength={80}
               />
-            </div>
+            </div>}
             <div>
-              <label className="field-label">{t("create.field.hostLine")}</label>
+              <label className="field-label">{greeting ? (ru ? "От кого" : "Kimdan") : t("create.field.hostLine")}</label>
               <input
                 className="field"
                 value={data.hostLine}
                 onChange={(event) => update("hostLine", event.target.value)}
-                placeholder="Jasur va Madina oilalari"
+                placeholder={greeting ? "Mehr bilan, farzandlaringiz" : "Jasur va Madina oilalari"}
                 maxLength={80}
               />
             </div>
@@ -204,7 +214,11 @@ export function EditorPanel({
         <BackgroundPicker template={template} value={data.bg} onChange={(value) => update("bg", value)} />
       </Section>
 
-        <Section icon={CalendarDays} title={t("create.section.whenWhere")}>
+        {greeting ? (
+          <Section icon={CalendarDays} title={t("create.field.date")}>
+            <input className="field" type="date" aria-label={t("create.field.date")} value={datePart} onChange={(event) => setDate(event.target.value)} />
+          </Section>
+        ) : <Section icon={CalendarDays} title={t("create.section.whenWhere")}>
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -248,7 +262,7 @@ export function EditorPanel({
               />
             </div>
           </div>
-        </Section>
+        </Section>}
 
       <Section icon={ImagePlus} title={t("create.section.photos")} hint={t("create.section.photosHint")}>
         <PhotoManager
@@ -260,7 +274,7 @@ export function EditorPanel({
         />
       </Section>
 
-      <Section icon={ListChecks} title={t("create.section.schedule")} hint={t("create.section.scheduleHint")}>
+      {!greeting && <Section icon={ListChecks} title={t("create.section.schedule")} hint={t("create.section.scheduleHint")}>
         <div className="space-y-2">
           {data.schedule.map((item, index) => (
             <div key={item.id} className="rounded-xl border border-burgundy/8 bg-white/55 p-2.5">
@@ -310,12 +324,17 @@ export function EditorPanel({
             <Plus size={12} /> {t("create.addSchedule")}
           </button>
         </div>
-      </Section>
+      </Section>}
 
-      <Section icon={MessageSquareQuote} title={t("create.section.message")}>
+      <Section icon={MessageSquareQuote} title={greeting ? (ru ? "Слова поздравления" : "Tabrik so'zlari") : t("create.section.message")}>
+        {greeting && (
+          <button type="button" onClick={nextText} className="mb-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-champagne/50 bg-champagne/15 py-2.5 text-[12px] font-semibold text-burgundy-deep transition hover:bg-champagne/25">
+            <Wand2 size={14} /> {ru ? "Другое поздравление" : "Boshqa tabrik"}
+          </button>
+        )}
         <textarea
           className="field text-[11.5px] leading-relaxed"
-          rows={4}
+          rows={greeting ? 8 : 4}
           value={data.message}
           onChange={(event) => update("message", event.target.value)}
           placeholder={t("rsvp.messagePlaceholder")}
@@ -324,7 +343,9 @@ export function EditorPanel({
         <div className="mt-1.5 flex items-center justify-between">
           <span className="text-[8px] text-burgundy/30">{data.message.length} / 800</span>
           <span className="inline-flex items-center gap-1 text-[8px] text-burgundy/30">
-            <Users size={9} /> {t("invite.rsvpDesc")}
+            {!greeting ? (
+              <><Users size={9} /> {t("invite.rsvpDesc")}</>
+            ) : isReadyText(data.message, voice, data.names) ? (ru ? "Подобрано по имени" : "Ismga qarab tanlandi") : ru ? "Ваш текст" : "O'z matningiz"}
           </span>
         </div>
       </Section>
@@ -347,7 +368,7 @@ export function EditorPanel({
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 px-1 pb-4 pt-1">
+      {!greeting && <div className="grid grid-cols-3 gap-2 px-1 pb-4 pt-1">
         {[
               { icon: UserRound, label: t("create.field.names") },
               { icon: MapPin, label: t("create.field.venue") },
@@ -360,7 +381,7 @@ export function EditorPanel({
             <span className="text-[7px] uppercase tracking-[0.1em] text-burgundy/30">{item.label}</span>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

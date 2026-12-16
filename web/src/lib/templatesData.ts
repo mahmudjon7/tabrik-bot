@@ -1,4 +1,7 @@
-import type { Category, InvitationData, Level, TemplateDef } from "./types";
+import { greetingTexts, voiceOf } from "./greetings";
+import { GREETINGS } from "./greetingTemplates";
+import { theme } from "./theme";
+import type { Audience, Category, InvitationData, Level, TemplateDef } from "./types";
 
 const MAP_TASHKENT = "https://maps.google.com/?q=Tashkent";
 
@@ -112,21 +115,7 @@ const celebration = (input: DemoInput): TemplateDef["demo"] => ({
   hostLineRu: input.hostLineRu ?? "Mehmonlarni chaqirgan oila",
 });
 
-export function theme(partial: Partial<TemplateDef["theme"]> & Pick<TemplateDef["theme"], "background" | "ink" | "accent">): TemplateDef["theme"] {
-  const dark = partial.dark ?? false;
-  return {
-    surface: dark ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.62)",
-    surfaceStrong: dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.86)",
-    border: dark ? "rgba(197,160,89,0.32)" : "rgba(197,160,89,0.28)",
-    muted: dark ? "rgba(244,238,228,0.66)" : "rgba(66,54,46,0.62)",
-    accentSoft: dark ? "rgba(197,160,89,0.16)" : "rgba(197,160,89,0.13)",
-    glow: dark ? "rgba(197,160,89,0.34)" : "rgba(197,160,89,0.30)",
-    ...partial,
-    dark,
-  };
-}
-
-export const TEMPLATES: TemplateDef[] = [
+const INVITATIONS: TemplateDef[] = [
   {
     id: "nafis-silk",
     order: 1,
@@ -252,58 +241,6 @@ export const TEMPLATES: TemplateDef[] = [
     demo: wedding({ names: "Rustam & Zuhra", eventTitle: "Nikoh marosimi", date: "2027-09-18T16:00:00", venue: "Registon saroyi, Samarqand", hostLine: "Zuhra va Rustam oilalari", dressCode: "Klassik black-tie va oltin aksessuarlar" }),
   },
   {
-    id: "lavanda-tuni",
-    order: 5,
-    name: "Lavanda Tuni",
-    nameRu: "Лавандовая ночь",
-    category: "celebration",
-    level: "calm",
-    tagline: { uz: "Pastel lavanda, sokin xotira", ru: "Пастельная лаванда, тихое воспоминание" },
-    description: {
-      uz: "Yumshoq lavanda va krem ohanglari. Yubiley yoki yillik uchun sokin, romantik taklifnoma.",
-      ru: "Мягкие лавандовые и кремовые оттенки. Спокойное романтичное приглашение на юбилей или годовщину.",
-    },
-    motif: "lavender",
-    mechanic: "hold",
-    theme: theme({
-      background: "linear-gradient(160deg,#FAF7FC 0%,#F1EAF9 55%,#E7DFF4 100%)",
-      ink: "#322B44",
-      accent: "#8C7AB8",
-      muted: "rgba(68,58,92,0.6)",
-      accentSoft: "rgba(140,122,184,0.14)",
-      border: "rgba(140,122,184,0.28)",
-    }),
-    gallery: gallery(undefined, undefined, "/images/wedding/hall-6.jpg"),
-    trackId: "wildflower",
-    demo: celebration({ names: "Aziz & Kamila", eventTitle: "Yillik yubiley", date: "2027-04-11T19:00:00", venue: "Lavender Terrace, Toshkent", hostLine: "Aziz va Kamila oilasi", guestName: "Qadrdon mehmonimiz" }),
-  },
-  {
-    id: "terracotta",
-    order: 6,
-    name: "Terracotta",
-    nameRu: "Терракота",
-    category: "celebration",
-    level: "calm",
-    tagline: { uz: "Iliq tuproq, zamonaviy minimalizm", ru: "Тёплая глина, современный минимализм" },
-    description: {
-      uz: "Issiq terracotta va qum ohanglari. Zamonaviy kechki ovqat yoki oilaviy yig'ilish uchun nafis karta.",
-      ru: "Тёплые терракотовые и песочные оттенки. Изящная карточка для современного ужина или семейной встречи.",
-    },
-    motif: "terracotta",
-    mechanic: "swipe",
-    theme: theme({
-      background: "linear-gradient(155deg,#F9F2EB 0%,#F2E3D6 50%,#EAD3C2 100%)",
-      ink: "#402A22",
-      accent: "#B4654A",
-      muted: "rgba(86,59,48,0.62)",
-      accentSoft: "rgba(180,101,74,0.13)",
-      border: "rgba(180,101,74,0.26)",
-    }),
-    gallery: gallery(undefined, undefined, "/images/wedding/hall-3.jpg"),
-    trackId: "sweater-weather",
-    demo: celebration({ names: "Sardor & Dilnoza", eventTitle: "Oilaviy kechki ovqat", date: "2027-03-06T18:30:00", venue: "Clay & Vine, Toshkent", hostLine: "Sardor va Dilnoza", dressCode: "Warm earth tones" }),
-  },
-  {
     id: "marvarid",
     order: 7,
     name: "Marvarid",
@@ -334,32 +271,6 @@ export const TEMPLATES: TemplateDef[] = [
     ),
     trackId: "die-with-a-smile",
     demo: wedding({ names: "Aziz & Dildora", eventTitle: "Pearl Wedding", date: "2027-08-14T17:00:00", venue: "The Pearl Pavilion, Toshkent", hostLine: "Dildora va Aziz oilalari" }),
-  },
-  {
-    id: "shabnam",
-    order: 8,
-    name: "Shabnam",
-    nameRu: "Роса",
-    category: "celebration",
-    level: "calm",
-    tagline: { uz: "Tong shabnami, ko'k-kulrang xotirjamlik", ru: "Утренняя роса, сине-серое спокойствие" },
-    description: {
-      uz: "Tonggi shabnamdek musaffo ko'k-kulrang ohanglar. Oila davrasi uchun beg'ubor va sokin taklif.",
-      ru: "Сине-серые оттенки утренней росы. Чистое и спокойное приглашение для семейного круга.",
-    },
-    motif: "dew",
-    mechanic: "hold",
-    theme: theme({
-      background: "linear-gradient(160deg,#F4F8F9 0%,#E7F0F2 52%,#D8E5E9 100%)",
-      ink: "#253741",
-      accent: "#7D99A6",
-      muted: "rgba(48,70,80,0.6)",
-      accentSoft: "rgba(125,153,166,0.14)",
-      border: "rgba(125,153,166,0.28)",
-    }),
-    gallery: gallery(undefined, undefined, "/images/wedding/hall-1.jpg"),
-    trackId: "ordinary",
-    demo: celebration({ names: "Umid & Zilola", eventTitle: "Oila yig'ilishi", date: "2027-10-02T11:00:00", venue: "Dew Garden, Chimyon", hostLine: "Umid va Zilola oilasi" }),
   },
   {
     id: "minimalist-birthday",
@@ -418,7 +329,6 @@ export const TEMPLATES: TemplateDef[] = [
     trackId: "arusat-al-noor",
     demo: wedding({ names: "Javohir & Leyla", eventTitle: "Sokin nikoh", date: "2027-02-27T10:00:00", venue: "Hazrati Imom majmuasi, Toshkent", hostLine: "Leyla va Javohir oilalari", dressCode: "Ivory, zumrad va oq atlas", guestName: "Hurmatli aka-uka va opa-singillar" }),
   },
-
   {
     id: "safir-oltin",
     order: 11,
@@ -585,33 +495,6 @@ export const TEMPLATES: TemplateDef[] = [
     demo: wedding({ names: "Sardor & Sevinch", eventTitle: "Bahor to'yi", date: "2027-03-27T17:30:00", venue: "Cherry Blossom Garden, Toshkent", hostLine: "Sevinch va Sardor oilalari", dressCode: "Pastel pink & sage" }),
   },
   {
-    id: "sunnat-shohona",
-    order: 16,
-    name: "Sunnat To'yi (Shohona)",
-    nameRu: "Суннат той (Шохона)",
-    category: "celebration",
-    level: "medium",
-    tagline: { uz: "Royal ko'k, oltin toj va shodiyona", ru: "Королевский синий, золотая корона и радость" },
-    description: {
-      uz: "Shohona ko'k va oltin toj motivi bilan oilaviy shodiyona. Sunnat to'yi uchun tantanali taklif.",
-      ru: "Королевский синий и золотая корона для семейного торжества. Торжественное приглашение на суннат-той.",
-    },
-    motif: "crown",
-    mechanic: "swipe",
-    theme: theme({
-      dark: true,
-      background: "linear-gradient(160deg,#0F1938 0%,#1B2A5E 55%,#2A4382 100%)",
-      ink: "#FCF4E3",
-      accent: "#E2C98F",
-      muted: "rgba(211,220,241,0.68)",
-      accentSoft: "rgba(226,201,143,0.13)",
-      border: "rgba(226,201,143,0.3)",
-    }),
-    gallery: gallery(undefined, undefined, "/images/wedding/hall-4.jpg"),
-    trackId: "ja-tebia-liubliu",
-    demo: celebration({ names: "Sardor", eventTitle: "Sunnat to'yi", date: "2027-05-08T12:00:00", venue: "Shohona Toyxonasi, Toshkent", hostLine: "Sardor oilasi", guestName: "Hurmatli mehmon", dressCode: "Royal blue & gold" }),
-  },
-  {
     id: "tabassum",
     order: 17,
     name: "Tabassum",
@@ -636,7 +519,6 @@ export const TEMPLATES: TemplateDef[] = [
     trackId: "anil-emre-daldal-m",
     demo: birthday({ names: "Aziza", eventTitle: "Tabassum kechasi", date: "2027-01-24T18:00:00", venue: "Golden Hour Rooftop, Toshkent", hostLine: "Aziza va do'stlari", guestName: "Qadrdon mehmon" }),
   },
-
   {
     id: "teatro",
     order: 18,
@@ -697,33 +579,6 @@ export const TEMPLATES: TemplateDef[] = [
     demo: birthday({ names: "Zilola", eventTitle: "Bloom Birthday", date: "2027-04-05T17:00:00", venue: "Bloom Garden Café, Toshkent", hostLine: "Zilola va do'stlari", guestName: "Qadrdon mehmon" }),
   },
   {
-    id: "oltin-qirgich",
-    order: 20,
-    name: "Oltin Qirg'ich",
-    nameRu: "Золотой скретч",
-    category: "celebration",
-    level: "rich",
-    tagline: { uz: "To'liq oltin folga, sirli sana", ru: "Полная золотая фольга, секретная дата" },
-    description: {
-      uz: "Butun taklifnoma oltin folga bilan qoplangan. Barmog'ingiz bilan qirib, sirli sana va manzilni oching.",
-      ru: "Всё приглашение покрыто золотой фольгой. Сотрите пальцем, чтобы открыть секретную дату и место.",
-    },
-    motif: "foil",
-    mechanic: "scratch",
-    theme: theme({
-      dark: true,
-      background: "linear-gradient(160deg,#241A0E 0%,#3A2A18 52%,#5A452A 100%)",
-      ink: "#FBF1DD",
-      accent: "#E2C98F",
-      muted: "rgba(238,220,187,0.68)",
-      accentSoft: "rgba(226,201,143,0.15)",
-      border: "rgba(226,201,143,0.34)",
-    }),
-    gallery: gallery(undefined, undefined, "/images/wedding/hall-7.jpg"),
-    trackId: "perfect",
-    demo: celebration({ names: "Bekzod & Nilufar", eventTitle: "Oltin kecha", date: "2027-06-05T19:00:00", venue: "Golden Frame Hall, Toshkent", hostLine: "Bekzod va Nilufar", guestName: "Maxsus mehmon", dressCode: "Gold accents on black" }),
-  },
-  {
     id: "lentali-sovga",
     order: 21,
     name: "Lentali Sovg'a",
@@ -747,33 +602,6 @@ export const TEMPLATES: TemplateDef[] = [
     }),
     trackId: "lovesong",
     demo: birthday({ names: "Dilnoza", namesRu: "Дильноза", eventTitle: "Sovg'a ochish kechasi", eventTitleRu: "Вечер подарков", date: "2027-12-12T18:00:00", venue: "Ribbon House, Toshkent", hostLine: "Dilnoza", hostLineRu: "Дильноза", guestName: "Aziz mehmon", guestNameRu: "Дорогой гость", dressCode: "Dusty rose & cream", dressCodeRu: "Пыльно-розовый и кремовый" }),
-  },
-  {
-    id: "sirli-sandiq",
-    order: 22,
-    name: "Sirli Sandiq",
-    nameRu: "Таинственный сундук",
-    category: "celebration",
-    level: "rich",
-    tagline: { uz: "Qadimiy qulf va oltin o'rama", ru: "Старинный замок и золотой свиток" },
-    description: {
-      uz: "Qadimiy sandiqning qulfini bosing — qopqoq ochilib, porlayotgan oltin o'rama yoyiladi.",
-      ru: "Нажмите на замок старинного сундука — крышка откроется, и развернётся сияющий золотой свиток.",
-    },
-    motif: "chest",
-    mechanic: "treasure",
-    theme: theme({
-      dark: true,
-      background: "linear-gradient(160deg,#150E08 0%,#2A1B10 52%,#45301C 100%)",
-      ink: "#F7E9D0",
-      accent: "#D3A75B",
-      muted: "rgba(226,203,171,0.66)",
-      accentSoft: "rgba(211,167,91,0.14)",
-      border: "rgba(211,167,91,0.3)",
-    }),
-    gallery: gallery(undefined, undefined, "/images/wedding/hall-8.jpg"),
-    trackId: "ja-tebia-liubliu",
-    demo: celebration({ names: "Rustam & Zuhra", eventTitle: "Sirli ziyofat", date: "2027-07-31T18:00:00", venue: "Antique Hall, Buxoro", hostLine: "Rustam va Zuhra oilasi", guestName: "Qadimiy do'st" }),
   },
   {
     id: "baxt-gildiragi",
@@ -827,17 +655,180 @@ export const TEMPLATES: TemplateDef[] = [
   },
 ];
 
+/** Katalogdan olingan shablonlar: avval yuborilgan taklifnomalar ochilaverishi uchun saqlanadi. */
+const RETIRED: TemplateDef[] = [
+  {
+    id: "lavanda-tuni",
+    order: 5,
+    name: "Lavanda Tuni",
+    nameRu: "Лавандовая ночь",
+    category: "celebration",
+    level: "calm",
+    tagline: { uz: "Pastel lavanda, sokin xotira", ru: "Пастельная лаванда, тихое воспоминание" },
+    description: {
+      uz: "Yumshoq lavanda va krem ohanglari. Yubiley yoki yillik uchun sokin, romantik taklifnoma.",
+      ru: "Мягкие лавандовые и кремовые оттенки. Спокойное романтичное приглашение на юбилей или годовщину.",
+    },
+    motif: "lavender",
+    mechanic: "hold",
+    theme: theme({
+      background: "linear-gradient(160deg,#FAF7FC 0%,#F1EAF9 55%,#E7DFF4 100%)",
+      ink: "#322B44",
+      accent: "#8C7AB8",
+      muted: "rgba(68,58,92,0.6)",
+      accentSoft: "rgba(140,122,184,0.14)",
+      border: "rgba(140,122,184,0.28)",
+    }),
+    gallery: gallery(undefined, undefined, "/images/wedding/hall-6.jpg"),
+    trackId: "wildflower",
+    demo: celebration({ names: "Aziz & Kamila", eventTitle: "Yillik yubiley", date: "2027-04-11T19:00:00", venue: "Lavender Terrace, Toshkent", hostLine: "Aziz va Kamila oilasi", guestName: "Qadrdon mehmonimiz" }),
+  },
+  {
+    id: "terracotta",
+    order: 6,
+    name: "Terracotta",
+    nameRu: "Терракота",
+    category: "celebration",
+    level: "calm",
+    tagline: { uz: "Iliq tuproq, zamonaviy minimalizm", ru: "Тёплая глина, современный минимализм" },
+    description: {
+      uz: "Issiq terracotta va qum ohanglari. Zamonaviy kechki ovqat yoki oilaviy yig'ilish uchun nafis karta.",
+      ru: "Тёплые терракотовые и песочные оттенки. Изящная карточка для современного ужина или семейной встречи.",
+    },
+    motif: "terracotta",
+    mechanic: "swipe",
+    theme: theme({
+      background: "linear-gradient(155deg,#F9F2EB 0%,#F2E3D6 50%,#EAD3C2 100%)",
+      ink: "#402A22",
+      accent: "#B4654A",
+      muted: "rgba(86,59,48,0.62)",
+      accentSoft: "rgba(180,101,74,0.13)",
+      border: "rgba(180,101,74,0.26)",
+    }),
+    gallery: gallery(undefined, undefined, "/images/wedding/hall-3.jpg"),
+    trackId: "sweater-weather",
+    demo: celebration({ names: "Sardor & Dilnoza", eventTitle: "Oilaviy kechki ovqat", date: "2027-03-06T18:30:00", venue: "Clay & Vine, Toshkent", hostLine: "Sardor va Dilnoza", dressCode: "Warm earth tones" }),
+  },
+  {
+    id: "shabnam",
+    order: 8,
+    name: "Shabnam",
+    nameRu: "Роса",
+    category: "celebration",
+    level: "calm",
+    tagline: { uz: "Tong shabnami, ko'k-kulrang xotirjamlik", ru: "Утренняя роса, сине-серое спокойствие" },
+    description: {
+      uz: "Tonggi shabnamdek musaffo ko'k-kulrang ohanglar. Oila davrasi uchun beg'ubor va sokin taklif.",
+      ru: "Сине-серые оттенки утренней росы. Чистое и спокойное приглашение для семейного круга.",
+    },
+    motif: "dew",
+    mechanic: "hold",
+    theme: theme({
+      background: "linear-gradient(160deg,#F4F8F9 0%,#E7F0F2 52%,#D8E5E9 100%)",
+      ink: "#253741",
+      accent: "#7D99A6",
+      muted: "rgba(48,70,80,0.6)",
+      accentSoft: "rgba(125,153,166,0.14)",
+      border: "rgba(125,153,166,0.28)",
+    }),
+    gallery: gallery(undefined, undefined, "/images/wedding/hall-1.jpg"),
+    trackId: "ordinary",
+    demo: celebration({ names: "Umid & Zilola", eventTitle: "Oila yig'ilishi", date: "2027-10-02T11:00:00", venue: "Dew Garden, Chimyon", hostLine: "Umid va Zilola oilasi" }),
+  },
+  {
+    id: "sunnat-shohona",
+    order: 16,
+    name: "Sunnat To'yi (Shohona)",
+    nameRu: "Суннат той (Шохона)",
+    category: "celebration",
+    level: "medium",
+    tagline: { uz: "Royal ko'k, oltin toj va shodiyona", ru: "Королевский синий, золотая корона и радость" },
+    description: {
+      uz: "Shohona ko'k va oltin toj motivi bilan oilaviy shodiyona. Sunnat to'yi uchun tantanali taklif.",
+      ru: "Королевский синий и золотая корона для семейного торжества. Торжественное приглашение на суннат-той.",
+    },
+    motif: "crown",
+    mechanic: "swipe",
+    theme: theme({
+      dark: true,
+      background: "linear-gradient(160deg,#0F1938 0%,#1B2A5E 55%,#2A4382 100%)",
+      ink: "#FCF4E3",
+      accent: "#E2C98F",
+      muted: "rgba(211,220,241,0.68)",
+      accentSoft: "rgba(226,201,143,0.13)",
+      border: "rgba(226,201,143,0.3)",
+    }),
+    gallery: gallery(undefined, undefined, "/images/wedding/hall-4.jpg"),
+    trackId: "ja-tebia-liubliu",
+    demo: celebration({ names: "Sardor", eventTitle: "Sunnat to'yi", date: "2027-05-08T12:00:00", venue: "Shohona Toyxonasi, Toshkent", hostLine: "Sardor oilasi", guestName: "Hurmatli mehmon", dressCode: "Royal blue & gold" }),
+  },
+  {
+    id: "oltin-qirgich",
+    order: 20,
+    name: "Oltin Qirg'ich",
+    nameRu: "Золотой скретч",
+    category: "celebration",
+    level: "rich",
+    tagline: { uz: "To'liq oltin folga, sirli sana", ru: "Полная золотая фольга, секретная дата" },
+    description: {
+      uz: "Butun taklifnoma oltin folga bilan qoplangan. Barmog'ingiz bilan qirib, sirli sana va manzilni oching.",
+      ru: "Всё приглашение покрыто золотой фольгой. Сотрите пальцем, чтобы открыть секретную дату и место.",
+    },
+    motif: "foil",
+    mechanic: "scratch",
+    theme: theme({
+      dark: true,
+      background: "linear-gradient(160deg,#241A0E 0%,#3A2A18 52%,#5A452A 100%)",
+      ink: "#FBF1DD",
+      accent: "#E2C98F",
+      muted: "rgba(238,220,187,0.68)",
+      accentSoft: "rgba(226,201,143,0.15)",
+      border: "rgba(226,201,143,0.34)",
+    }),
+    gallery: gallery(undefined, undefined, "/images/wedding/hall-7.jpg"),
+    trackId: "perfect",
+    demo: celebration({ names: "Bekzod & Nilufar", eventTitle: "Oltin kecha", date: "2027-06-05T19:00:00", venue: "Golden Frame Hall, Toshkent", hostLine: "Bekzod va Nilufar", guestName: "Maxsus mehmon", dressCode: "Gold accents on black" }),
+  },
+  {
+    id: "sirli-sandiq",
+    order: 22,
+    name: "Sirli Sandiq",
+    nameRu: "Таинственный сундук",
+    category: "celebration",
+    level: "rich",
+    tagline: { uz: "Qadimiy qulf va oltin o'rama", ru: "Старинный замок и золотой свиток" },
+    description: {
+      uz: "Qadimiy sandiqning qulfini bosing — qopqoq ochilib, porlayotgan oltin o'rama yoyiladi.",
+      ru: "Нажмите на замок старинного сундука — крышка откроется, и развернётся сияющий золотой свиток.",
+    },
+    motif: "chest",
+    mechanic: "treasure",
+    theme: theme({
+      dark: true,
+      background: "linear-gradient(160deg,#150E08 0%,#2A1B10 52%,#45301C 100%)",
+      ink: "#F7E9D0",
+      accent: "#D3A75B",
+      muted: "rgba(226,203,171,0.66)",
+      accentSoft: "rgba(211,167,91,0.14)",
+      border: "rgba(211,167,91,0.3)",
+    }),
+    gallery: gallery(undefined, undefined, "/images/wedding/hall-8.jpg"),
+    trackId: "ja-tebia-liubliu",
+    demo: celebration({ names: "Rustam & Zuhra", eventTitle: "Sirli ziyofat", date: "2027-07-31T18:00:00", venue: "Antique Hall, Buxoro", hostLine: "Rustam va Zuhra oilasi", guestName: "Qadimiy do'st" }),
+  },
+];
+
+export const TEMPLATES: TemplateDef[] = [...INVITATIONS, ...GREETINGS];
+
 export const TEMPLATES_BY_ID: Record<string, TemplateDef> = Object.fromEntries(
-  TEMPLATES.map((template) => [template.id, template]),
+  [...RETIRED, ...TEMPLATES].map((template) => [template.id, template]),
 );
 
 export const TEMPLATE_COUNT = TEMPLATES.length;
 
-export const CATEGORY_COUNTS: Record<Category, number> = {
-  wedding: TEMPLATES.filter((item) => item.category === "wedding").length,
-  birthday: TEMPLATES.filter((item) => item.category === "birthday").length,
-  celebration: TEMPLATES.filter((item) => item.category === "celebration").length,
-};
+export const CATEGORY_COUNTS = Object.fromEntries(
+  (["wedding", "birthday", "mom", "girl", "celebration"] as Category[]).map((key) => [key, TEMPLATES.filter((item) => item.category === key).length]),
+) as Record<Category, number>;
 
 export const LEVEL_COUNTS: Record<Level, number> = {
   calm: TEMPLATES.filter((item) => item.level === "calm").length,
@@ -852,14 +843,17 @@ export function getTemplate(id: string | null | undefined): TemplateDef | undefi
 
 export function demoData(template: TemplateDef, lang: "uz" | "ru" = "uz"): InvitationData {
   const demo = template.demo;
+  const names = lang === "ru" && demo.namesRu ? demo.namesRu : demo.names;
+  const audience: Audience | undefined = template.category === "mom" || template.category === "girl" ? template.category : undefined;
   return {
+    audience,
     eventTitle: lang === "ru" && demo.eventTitleRu ? demo.eventTitleRu : demo.eventTitle,
-    names: lang === "ru" && demo.namesRu ? demo.namesRu : demo.names,
+    names,
     guestName: lang === "ru" && demo.guestNameRu ? demo.guestNameRu : demo.guestName,
     date: demo.date,
     venue: demo.venue,
     mapUrl: demo.mapUrl,
-    message: lang === "ru" && demo.messageRu ? demo.messageRu : demo.message,
+    message: template.greeting ? greetingTexts(voiceOf(template), names, lang)[0] : lang === "ru" && demo.messageRu ? demo.messageRu : demo.message,
     schedule: demo.schedule.map((item, index) => ({
       id: `s-${index}`,
       time: item.time,

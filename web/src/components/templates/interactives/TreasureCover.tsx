@@ -69,7 +69,7 @@ export function TreasureCover({ template, data, lang, onOpen, onSkip }: GateProp
                 {data.guestName}
               </p>
               <p className="mt-2 text-[10px] uppercase tracking-[0.2em]" style={{ color: "rgba(58,42,24,0.6)" }}>
-                {formatShortDate(data.date, lang)} · {data.venue.split(",")[0]}
+                {[formatShortDate(data.date, lang), data.venue.split(",")[0]].filter(Boolean).join(" · ")}
               </p>
             </div>
           </motion.div>

@@ -20,18 +20,24 @@ import { MotifArt, MotifDivider } from "@/components/templates/Decor";
 import { SectionReveal, TemplateEngine } from "@/components/templates/engines";
 import { Countdown } from "@/components/templates/Countdown";
 import { RsvpForm } from "@/components/templates/RsvpForm";
-import { BirthdayMagic, TapSparkles, WishSky, moodOf } from "@/components/templates/story/birthday";
+import { BirthdayMagic, TapSparkles, WishBox, WishSky, moodOf } from "@/components/templates/story/birthday";
+import { NameLetters, ReplyForm } from "@/components/templates/story/greeting";
 import { CoverGate } from "@/components/templates/interactives/CoverGate";
 import { ScratchCard } from "@/components/templates/interactives/ScratchCard";
 import { getTrack } from "@/lib/musicTracks";
 import { sameSetPhotos } from "@/lib/gallery";
 import { celebrate } from "@/lib/celebrate";
+import { greetingWishes, voiceOf } from "@/lib/greetings";
 import { applyBackground } from "@/lib/backgrounds";
 import { playChimeSound, setMusicVolume, stopBirthdayMelody } from "@/lib/sfx";
 import { formatDateLong, formatTime, initials, mapHref, parseEventDate, displayNames } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { t, tl } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import type { InvitationData, Lang, TemplateDef } from "@/lib/types";
+
+const GREETING_NOTE = { uz: "Bu tabrik aynan siz uchun, yurakdan yozildi", ru: "Это поздравление написано от сердца, именно для вас" };
+const GIRL_NOTE = { uz: "Bu tabrik aynan sen uchun, yurakdan yozildi", ru: "Это поздравление написано от сердца, именно для тебя" };
+const greetingNote = (template: TemplateDef) => (template.category === "girl" ? GIRL_NOTE : GREETING_NOTE);
 
 function ScrollCue({
   template,
@@ -171,17 +177,17 @@ function PhotoHero({
           <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/90">
             {formatDateLong(data.date, lang)}
           </p>
-          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em] text-white/70">
+          {!template.greeting && <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em] text-white/70">
             <Clock size={10} className="text-champagne-light" />
             {formatTime(data.date)}
             <span className="text-white/40">·</span>
             <MapPin size={10} className="text-champagne-light" />
             <span className="max-w-[210px] truncate">{data.venue.split(",")[0]}</span>
-          </div>
+          </div>}
         </div>
 
         <p className="mt-4 max-w-[290px] text-[9.5px] leading-relaxed text-white/65">
-          {t("invite.photoHeroNote", lang)}
+          {template.greeting ? tl(greetingNote(template), lang) : t("invite.photoHeroNote", lang)}
         </p>
       </motion.div>
 
@@ -308,17 +314,17 @@ function InvitationHero({
           <p className="text-[10px] font-semibold uppercase tracking-[0.3em]" style={{ color: theme.ink }}>
             {formatDateLong(data.date, lang)}
           </p>
-          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em]" style={{ color: theme.muted }}>
+          {!template.greeting && <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.24em]" style={{ color: theme.muted }}>
             <Clock size={10} style={{ color: theme.accent }} />
             {formatTime(data.date)}
             <span style={{ color: `${theme.accent}88` }}>·</span>
             <MapPin size={10} style={{ color: theme.accent }} />
             <span className="max-w-[210px] truncate">{data.venue.split(",")[0]}</span>
-          </div>
+          </div>}
         </div>
 
         <p className="mt-4 max-w-[280px] text-[9.5px] leading-relaxed" style={{ color: theme.muted }}>
-          {lang === "ru"
+          {template.greeting ? tl(greetingNote(template), lang) : lang === "ru"
             ? "Приглашаем вас разделить с нами этот день"
             : "Bu kunni biz bilan baham ko'rishga taklif qilamiz"}
         </p>
@@ -413,6 +419,8 @@ function MarqueeStory({ template, photos, lang }: { template: TemplateDef; photo
     </div>
   );
 }
+
+const HOLIDAY_COLORS = ["#e4573d", "#f2a541", "#3f9a6b", "#3d8fc4", "#b0568f", "#e0b03c"];
 
 const QUOTES: Record<Lang, string> = {
   uz: "Har bir rasm — bir lahzaning abadiy nafasi.",
@@ -691,6 +699,8 @@ export function InvitationExperience({
   } as const;
 
   const date = parseEventDate(data.date);
+  const birthday = template.category === "birthday" || template.category === "mom" || template.category === "girl";
+  const holidayWishes = useMemo(() => (template.holiday ? greetingWishes(voiceOf(template), data.names) : null), [template, data.names]);
 
   return (
     <div
@@ -719,11 +729,11 @@ export function InvitationExperience({
           <InvitationHero template={activeTemplate} data={data} lang={lang} onScrollDown={scrollDown} />
 
           <div className="mx-auto w-full max-w-[520px] px-4 pb-8">
-            <SectionReveal className="pt-2">
+            {!template.greeting && <SectionReveal className="pt-2">
               <div className="text-center" style={{ color: theme.ink }}>
                 <Countdown target={data.date} lang={lang} theme={theme} />
               </div>
-            </SectionReveal>
+            </SectionReveal>}
 
             <PhotoStory template={activeTemplate} lang={lang} />
 
@@ -739,13 +749,25 @@ export function InvitationExperience({
               </div>
             </SectionReveal>
 
-            {template.category === "birthday" && (
+            {birthday && (data.audience === "mom" || data.audience === "girl") && (
+              <SectionReveal className="mt-8">
+                <NameLetters template={activeTemplate} data={data} lang={lang} voice={data.audience} />
+              </SectionReveal>
+            )}
+
+            {birthday && (
               <SectionReveal className="mt-8">
                 <BirthdayMagic template={activeTemplate} data={data} lang={lang} />
               </SectionReveal>
             )}
 
-              <SectionReveal className="mt-6">
+            {holidayWishes && (
+              <SectionReveal className="mt-8">
+                <WishBox theme={theme} lang={lang} colors={HOLIDAY_COLORS} wishes={holidayWishes} title={tl({ uz: "Bayram tilaklari", ru: "Праздничные пожелания" }, lang)} />
+              </SectionReveal>
+            )}
+
+              {!template.greeting && <SectionReveal className="mt-6">
                 <div className="overflow-hidden rounded-[1.8rem] border shadow-glass" style={glass}>
                 <div className="grid grid-cols-[0.9fr_1.1fr]">
                   <div
@@ -793,11 +815,11 @@ export function InvitationExperience({
                   {t("invite.openMap", lang)}
                 </a>
               </div>
-              </SectionReveal>
+              </SectionReveal>}
 
             <VenuePhoto template={activeTemplate} data={data} lang={lang} />
 
-            {data.schedule.length > 0 && (
+            {!template.greeting && data.schedule.length > 0 && (
               <SectionReveal className="mt-8">
                 <div className="mb-5 text-center">
                   <p className="text-[8px] font-semibold uppercase tracking-[0.34em]" style={{ color: theme.accent }}>
@@ -870,7 +892,7 @@ export function InvitationExperience({
             )}
 
             <SectionReveal className="mt-8">
-              <RsvpForm template={template} data={data} lang={lang} />
+              {template.greeting ? <ReplyForm template={template} data={data} lang={lang} /> : <RsvpForm template={template} data={data} lang={lang} />}
             </SectionReveal>
 
             <footer className="pb-24 pt-12 text-center">
@@ -919,7 +941,7 @@ export function InvitationExperience({
 
       <TapSparkles
         target={scrollRef}
-        colors={template.category === "birthday" ? moodOf(data).colors : [theme.accent, "#F26D8C", "#F6C6CF", "#E2C98F"]}
+        colors={birthday ? moodOf(data).colors : [theme.accent, "#F26D8C", "#F6C6CF", "#E2C98F"]}
       />
 
       {gateActive && !unlocked && (

@@ -83,7 +83,7 @@ export function GuestInviteShell() {
   const { template, data } = resolved;
   const templateName = lang === "ru" ? template.nameRu : template.name;
   // Birthday invitations are filled in once by the host; the guest view is strictly read-only.
-  const readOnly = template.category === "birthday";
+  const readOnly = template.greeting || template.category === "birthday";
 
   return (
     <div
