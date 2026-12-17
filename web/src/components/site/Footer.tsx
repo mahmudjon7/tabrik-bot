@@ -54,7 +54,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-[12px] text-burgundy/65">
             <li><a href={`https://t.me/${bot}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Send size={12} /> Telegram</a></li>
             <li><a href="https://instagram.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Instagram size={12} /> Instagram</a></li>
-            <li><a href="mailto:salom@blissday.uz" className="transition hover:text-burgundy">salom@blissday.uz</a></li>
+            <li><a href="mailto:muhammadrizoisroilov90@gmail.com" className="break-all transition hover:text-burgundy">muhammadrizoisroilov90@gmail.com</a></li>
           </ul>
         </div>
       </div>
