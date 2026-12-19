@@ -5,9 +5,9 @@ import { Catalog } from "@/components/landing/Catalog";
 import { FreeBanner } from "@/components/landing/Sections";
 
 export const metadata: Metadata = {
-  title: "Barcha shablonlar — 52 ta bepul taklifnoma",
+  title: "44 tekin shablon",
   description:
-    "BlissDay katalogi: to'y, nikoh, tug'ilgan kun va bayramlar uchun 52 ta nafis raqamli taklifnoma. Barchasi mutlaqo bepul.",
+    "BlissDay katalogi: to'y, nikoh, tug'ilgan kun va bayramlar uchun 44 tekin shablon.",
 };
 
 export default function TemplatesPage() {
@@ -19,9 +19,9 @@ export default function TemplatesPage() {
           <div className="flex flex-col gap-3">
             <span className="text-[8.5px] font-bold uppercase tracking-[0.3em] text-champagne-deep">BlissDay · Catalog</span>
             <h1 className="serif-display max-w-3xl text-[2.7rem] font-medium leading-[0.98] text-burgundy-deep sm:text-[4rem]">
-              52 ta shablon.
+              44 tekin shablon.
               <br />
-              <span className="script-accent gold-text text-[0.78em]">Barchasi bepul.</span>
+              <span className="script-accent gold-text text-[0.78em]">Hamma uchun.</span>
             </h1>
             <p className="max-w-xl text-[12.5px] leading-relaxed text-burgundy/55">
               Har bir dizayn alohida kayfiyat uchun. Ism va sanani kiriting — barcha kartalar jonlanadi.

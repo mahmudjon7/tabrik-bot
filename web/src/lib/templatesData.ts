@@ -1,5 +1,5 @@
 import { greetingTexts, voiceOf } from "./greetings";
-import { GREETINGS } from "./greetingTemplates";
+import { GREETINGS, RETIRED_GREETINGS } from "./greetingTemplates";
 import { theme } from "./theme";
 import type { Audience, Category, InvitationData, Level, TemplateDef } from "./types";
 
@@ -821,7 +821,7 @@ const RETIRED: TemplateDef[] = [
 export const TEMPLATES: TemplateDef[] = [...INVITATIONS, ...GREETINGS];
 
 export const TEMPLATES_BY_ID: Record<string, TemplateDef> = Object.fromEntries(
-  [...RETIRED, ...TEMPLATES].map((template) => [template.id, template]),
+  [...RETIRED, ...RETIRED_GREETINGS, ...TEMPLATES].map((template) => [template.id, template]),
 );
 
 export const TEMPLATE_COUNT = TEMPLATES.length;

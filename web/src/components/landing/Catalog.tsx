@@ -13,7 +13,7 @@ import type { Category, Level } from "@/lib/types";
 type CategoryFilter = "all" | Category;
 type LevelFilter = "all" | Level;
 
-const CATEGORIES: Category[] = ["wedding", "mom", "girl", "birthday", "celebration"];
+const CATEGORIES: Category[] = ["wedding", "mom", "birthday", "celebration"];
 const LEVELS: Level[] = ["calm", "medium", "rich"];
 
 export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) {

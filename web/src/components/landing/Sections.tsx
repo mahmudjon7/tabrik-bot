@@ -71,7 +71,7 @@ export function FreeBanner() {
               href="#templates"
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-burgundy px-5 py-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ivory shadow-[0_18px_40px_-20px_rgba(74,28,36,0.7)] transition hover:bg-burgundy-light"
             >
-              {t("common.all")} 52
+              {lang === "ru" ? "44 бесплатных шаблона" : "44 tekin shablon"}
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -122,7 +122,7 @@ export function HowItWorks() {
 }
 
 export function Features() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const features = [
     { icon: Smartphone, title: t("features.1.title"), desc: t("features.1.desc") },
     { icon: Music2, title: t("features.2.title"), desc: t("features.2.desc") },
@@ -147,7 +147,7 @@ export function Features() {
                 <span key={color} className="h-7 w-7 rounded-full border-2 border-ivory" style={{ background: color }} />
               ))}
             </div>
-            <p className="text-[9px] uppercase tracking-[0.16em] text-burgundy/40">52 templates · 12 tracks</p>
+            <p className="text-[9px] uppercase tracking-[0.16em] text-burgundy/40">{lang === "ru" ? "44 бесплатных шаблона · 12 треков" : "44 tekin shablon · 12 trek"}</p>
           </div>
         </Reveal>
 
@@ -202,7 +202,7 @@ export function FinalCta() {
               </Link>
             </div>
             <p className="mt-5 text-[9px] uppercase tracking-[0.2em] text-ivory/35">
-              {lang === "ru" ? "52 шаблона · 12 треков · 0 сум" : "52 shablon · 12 trek · 0 so'm"}
+              {lang === "ru" ? "44 бесплатных шаблона · 12 треков" : "44 tekin shablon · 12 trek"}
             </p>
           </div>
         </div>

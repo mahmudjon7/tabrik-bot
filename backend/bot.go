@@ -342,8 +342,8 @@ func (b *Bot) handle(u update) {
 		return
 	}
 	if m != nil || u.Message.Text != "" {
-		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>BlissDay</b> — 52 ta nafis raqamli taklifnoma va tabrik.\n\n" +
-			"💍 To'y va nikoh\n🌷 Onajonlar uchun tabriklar\n👑 Qizlar uchun tabriklar\n🎂 Tug'ilgan kun\n🎉 Milliy bayramlar\n\n" +
+		body := map[string]any{"chat_id": chat, "parse_mode": "HTML", "text": "✨ <b>BlissDay</b> — 44 tekin shablon: taklifnoma va tabriklar.\n\n" +
+			"💍 To'y va nikoh\n🌷 Onajonlar uchun tabriklar\n🎂 Tug'ilgan kun\n🎉 Milliy bayramlar\n\n" +
 			"Musiqa, xarita, kunlar sanog'i va mehmonlar javobi ichida.\n" +
 			"Hammasi bepul. Boshlash uchun tugmani bosing 👇"}
 		if b.https() {
