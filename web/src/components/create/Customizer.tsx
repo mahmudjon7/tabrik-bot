@@ -26,6 +26,7 @@ import { Logo } from "@/components/ui/Logo";
 import { greetingTexts, isReadyText, voiceOf } from "@/lib/greetings";
 import { CATEGORY_LABELS, LEVEL_LABELS, tl } from "@/lib/i18n";
 import { MUSIC_TRACKS } from "@/lib/musicTracks";
+import { isExactPlace } from "@/legacy/lib/coords";
 import { demoData } from "@/lib/templatesData";
 import { draftStorageKey, sanitizeAudience, sanitizeBg, sanitizePhoto, sanitizePhotos } from "@/lib/share";
 import { cn } from "@/lib/cn";
@@ -58,13 +59,15 @@ function sanitizeDraft(raw: unknown, template: TemplateDef): InvitationData {
   const requestedTrack = asString(source.trackId, base.trackId, 60);
   const trackId = MUSIC_TRACKS.some((track) => track.id === requestedTrack) ? requestedTrack : base.trackId;
 
+  const mapUrl = asString(source.mapUrl, "", 800);
+
   return {
     eventTitle: asString(source.eventTitle, base.eventTitle, 120),
     names: asString(source.names, base.names, 120),
     guestName: asString(source.guestName, base.guestName, 120),
     date: asString(source.date, base.date, 40),
     venue: asString(source.venue, base.venue, 200),
-    mapUrl: asString(source.mapUrl, base.mapUrl, 800),
+    mapUrl: isExactPlace(mapUrl) ? mapUrl : "", // eski qoralamadagi taxminiy joy tashlanadi
     message: asString(source.message, base.message, 1200),
     schedule,
     trackId,
@@ -379,6 +382,7 @@ export function Customizer({ template }: { template: TemplateDef }) {
         onClose={() => setShareOpen(false)}
         templateId={template.id}
         data={data}
+        onPlace={(url) => update("mapUrl", url)}
       />
     </div>
   );

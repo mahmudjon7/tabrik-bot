@@ -1,4 +1,4 @@
-import type { InvitationData, Lang, ScheduleItem } from "./types";
+import type { Lang, ScheduleItem } from "./types";
 
 const MONTHS_UZ = [
   "yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -108,11 +108,6 @@ export function scheduleDefaults(lang: Lang): ScheduleItem[] {
         { id: "s2", time: "18:00", title: "Marosim" },
         { id: "s3", time: "19:30", title: "Kechki ziyofat" },
       ];
-}
-
-export function mapHref(data: InvitationData): string {
-  if (data.mapUrl && /^https?:\/\//.test(data.mapUrl)) return data.mapUrl;
-  return `https://maps.google.com/?q=${encodeURIComponent(`${data.venue}, ${data.eventTitle}`)}`;
 }
 
 export function clampText(value: string, max: number): string {

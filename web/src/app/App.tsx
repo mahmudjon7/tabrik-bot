@@ -3,7 +3,7 @@ import './globals.css';
 import { Customizer } from '@/components/create/Customizer';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { tg } from '@/legacy/lib/tg';
-import { fetchInvite, InviteIdContext, markOpened } from '@/lib/server';
+import { fetchInvite, InviteIdContext, InviteMineContext, markOpened } from '@/lib/server';
 import { encodeInvitation } from '@/lib/share';
 import { getTemplate } from '@/lib/templatesData';
 import { canGoBack, navigate, SearchOverride, useLocation } from '@/shims/router';
@@ -54,11 +54,13 @@ function Page({ loc }: { loc: string }) {
 // Serverda saqlangan taklifnoma: ma'lumotni olib, o'zgarmagan GuestInviteShell'ga beramiz
 function ServerInvitePage({ id }: { id: string }) {
   const [encoded, setEncoded] = useState<string | null>(null);
+  const [mine, setMine] = useState(false);
   useEffect(() => {
     let alive = true;
     fetchInvite(id)
       .then((card) => {
         if (!alive) return;
+        setMine(card.mine);
         setEncoded(card.data.invite ? encodeInvitation(card.theme, card.data.invite) : 'x');
         markOpened(id).catch(() => {});
       })
@@ -70,7 +72,9 @@ function ServerInvitePage({ id }: { id: string }) {
   if (encoded === null) return <InviteLoading />;
   return (
     <InviteIdContext.Provider value={id}>
-      <SearchOverride.Provider value={params}><InvitePage /></SearchOverride.Provider>
+      <InviteMineContext.Provider value={mine}>
+        <SearchOverride.Provider value={params}><InvitePage /></SearchOverride.Provider>
+      </InviteMineContext.Provider>
     </InviteIdContext.Provider>
   );
 }

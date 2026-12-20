@@ -551,5 +551,5 @@ img.sticker.env-letter-inner, .fa-st.env-letter-inner { max-width: none; }
 .map-ok { color: #1e8e5a; font-weight: 700; font-size: 13.5px; margin-right: auto; }
 .map-bad { color: #c0392b; font-weight: 600; font-size: 13px; }
 .map-set-row .map-bad { margin-right: auto; }
-.map-mini { width: 100%; height: 170px; border: 0; border-radius: 16px; background: #eee5d6; display: block; pointer-events: none; }
+.map-mini { width: 100%; height: 170px; border: 0; border-radius: 16px; background: #eee5d6; display: block; padding: 0; overflow: hidden; }
 .venue-card .map-mini { height: 190px; }

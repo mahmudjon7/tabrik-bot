@@ -3,10 +3,13 @@
 import { Check, Copy, ExternalLink, Lock, QrCode, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { PlaceField } from "@/components/create/PlaceField";
 import { Modal } from "@/components/ui/Modal";
 import { useLang } from "@/components/providers/LanguageProvider";
 import { saveInvite, shareToTelegram } from "@/lib/server";
 import { buildShareUrl } from "@/lib/share";
+import { tg } from "@/legacy/lib/tg";
+import { navigate } from "@/shims/router";
 import { getTemplate } from "@/lib/templatesData";
 import type { InvitationData, Lang } from "@/lib/types";
 
@@ -15,11 +18,13 @@ export function ShareModal({
   onClose,
   templateId,
   data,
+  onPlace,
 }: {
   open: boolean;
   onClose: () => void;
   templateId: string;
   data: InvitationData;
+  onPlace: (url: string) => void;
 }) {
   const { lang, t } = useLang();
   const [url, setUrl] = useState("");
@@ -86,6 +91,13 @@ export function ShareModal({
       className="sm:max-w-[460px]"
     >
       <div className="space-y-4">
+        {!template?.greeting && (
+          <div>
+            <span className="field-label">{t("create.field.mapUrl")}</span>
+            <PlaceField value={data.mapUrl} onChange={onPlace} lang={lang} />
+          </div>
+        )}
+
         <div>
           <label className="field-label">{template?.greeting ? (lang === "ru" ? "Ссылка поздравления" : "Tabrik havolasi") : t("share.link")}</label>
           <div className="flex items-center gap-2">
@@ -150,6 +162,12 @@ export function ShareModal({
             href={url || "#"}
             target="_blank"
             rel="noreferrer noopener"
+            onClick={(event) => {
+              // Tashqi brauzer yuboruvchini tanimaydi, shuning uchun Telegram'da ilova ichida ochiladi
+              if (!tg || !id) return;
+              event.preventDefault();
+              navigate(`/invite?c=${id}`);
+            }}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-champagne/40 bg-white/60 px-4 py-3 text-[10.5px] font-semibold text-burgundy/70 transition hover:bg-white"
           >
             <ExternalLink size={14} />

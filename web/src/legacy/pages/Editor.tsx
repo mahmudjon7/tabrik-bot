@@ -5,6 +5,8 @@ import { HOLIDAYS, KINDS, SCENES, TEXTS, WISH_CHIPS, themeBg, themeById, themesF
 import { TRACKS, play, stop, isPlaying } from '../lib/music';
 import { api, compressImage, type CardData } from '../lib/api';
 import { haptic, myName, openLink } from '../lib/tg';
+import { MapImage } from '@/components/map/MapImage';
+import { isExactPlace } from '../lib/coords';
 import { coordLink, currentLocation, isUrl, links, parseCoords } from '../lib/geo';
 import { Deco } from '../components/Deco';
 import { Viewer } from './Viewer';
@@ -124,15 +126,15 @@ function MapPicker({ data, set }: { data: CardData; set: SetFn }) {
     catch (e) { setErr(e instanceof Error ? e.message : 'Joylashuvni aniqlab bo\'lmadi'); }
     finally { setBusy(false); }
   };
-  const bad = !!data.map && !pt && !isUrl(data.map);
+  const bad = !!data.map && !pt && !isExactPlace(data.map);
   return (
     <div className="field">
       <span className="lbl">To'yxona xaritada (ixtiyoriy)</span>
       {data.map ? (
         <div className="map-set">
-          {pt && <iframe className="map-mini" src={links.embed(pt)} title="Xarita" loading="lazy" />}
+          {pt && <div className="map-mini"><MapImage point={pt} height={170} /></div>}
           <div className="map-set-row">
-            <span className={bad ? 'map-bad' : 'map-ok'}><Fa icon={bad ? I.faTriangleExclamation : I.faCircleCheck} /> {bad ? 'Havola noto\'g\'ri ko\'rinadi' : pt ? 'Joylashuv belgilandi' : 'Xarita havolasi qo\'shildi'}</span>
+            <span className={bad ? 'map-bad' : 'map-ok'}><Fa icon={bad ? I.faTriangleExclamation : I.faCircleCheck} /> {bad ? 'Bu havolada aniq joy yo\'q' : pt ? 'Joylashuv belgilandi' : 'Xarita havolasi qo\'shildi'}</span>
             <button type="button" className="link-btn" onClick={() => openLink(pt ? links.yandex(pt) : data.map!)}><Fa icon={I.faEye} /> Tekshirish</button>
             <button type="button" className="link-btn danger" onClick={() => { set('map', ''); setPaste(false); }}><Fa icon={I.faXmark} /> O'chirish</button>
           </div>
@@ -154,7 +156,7 @@ function MapPicker({ data, set }: { data: CardData; set: SetFn }) {
       )}
       {(paste || bad) && (
         <>
-          <input value={data.map} onChange={(e) => set('map', e.target.value.trim())} placeholder="https://yandex.uz/maps/... yoki 41.31, 69.24" />
+          <input value={data.map} onChange={(e) => set('map', e.target.value.trim())} onBlur={() => { if (pt && !isUrl(data.map)) set('map', coordLink(pt)); }} placeholder="https://yandex.uz/maps/... yoki 41.31, 69.24" />
           {!data.map && <span className="fhint">Xaritada joyni bosing → «Ulashish» → «Nusxalash», so'ng shu yerga qo'ying.</span>}
         </>
       )}

@@ -76,9 +76,7 @@ func cleanInvite(d *InviteData) *InviteData {
 	case "mom", "love", "girl", "friend":
 		c.Audience = d.Audience
 	}
-	if !webURLRe.MatchString(c.MapURL) {
-		c.MapURL = ""
-	}
+	c.MapURL = cleanMapURL(c.MapURL)
 	for _, s := range d.Schedule[:min(14, len(d.Schedule))] {
 		c.Schedule = append(c.Schedule, InviteStep{ID: clip(s.ID, 40), Time: clip(s.Time, 20), Title: clip(s.Title, 120), Note: clip(s.Note, 160)})
 	}

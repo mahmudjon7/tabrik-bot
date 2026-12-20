@@ -3,8 +3,6 @@ import { GREETINGS, RETIRED_GREETINGS } from "./greetingTemplates";
 import { theme } from "./theme";
 import type { Audience, Category, InvitationData, Level, TemplateDef } from "./types";
 
-const MAP_TASHKENT = "https://maps.google.com/?q=Tashkent";
-
 type DemoInput = {
   names: string;
   namesRu?: string;
@@ -41,7 +39,7 @@ const wedding = (input: DemoInput): TemplateDef["demo"] => ({
   guestNameRu: input.guestNameRu ?? "Уважаемый Али ака и семья",
   date: input.date,
   venue: input.venue,
-  mapUrl: input.mapUrl ?? MAP_TASHKENT,
+  mapUrl: input.mapUrl ?? "",
   message:
     input.message ??
     "Hayotimizning eng go'zal kunida sizni yonimizda ko'rishdan behad xursand bo'lamiz. Sevgi va baxtni birga baham ko'ramiz.",
@@ -69,7 +67,7 @@ const birthday = (input: DemoInput): TemplateDef["demo"] => ({
   guestNameRu: input.guestNameRu ?? "Дорогой друг",
   date: input.date,
   venue: input.venue,
-  mapUrl: input.mapUrl ?? MAP_TASHKENT,
+  mapUrl: input.mapUrl ?? "",
   message:
     input.message ??
     "Yana bir yil, yana bir go'zal bob. Keling, bu kunni tabassum, shirinlik va eng yaxshi xotiralar bilan nishonlaymiz!",
@@ -96,7 +94,7 @@ const celebration = (input: DemoInput): TemplateDef["demo"] => ({
   guestNameRu: input.guestNameRu ?? "Уважаемый гость",
   date: input.date,
   venue: input.venue,
-  mapUrl: input.mapUrl ?? MAP_TASHKENT,
+  mapUrl: input.mapUrl ?? "",
   message:
     input.message ??
     "Oilamiz uchun aziz va unutilmas kunda sizni samimiy taklif etamiz. Birgalikda kulgu, duo va iliq xotiralar qoldiramiz.",

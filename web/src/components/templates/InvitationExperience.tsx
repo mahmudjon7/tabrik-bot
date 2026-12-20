@@ -6,11 +6,10 @@ import {
   Clock,
   MapPin,
   Music2,
-  Navigation,
   Sparkles,
   Star,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AmbientOrbs } from "@/components/ui/AmbientOrbs";
 import { AudioPlayer } from "@/components/ui/AudioPlayer";
 import { AmbientParticles } from "@/components/templates/AmbientParticles";
@@ -19,6 +18,9 @@ import { OpeningBurst } from "@/components/templates/OpeningBurst";
 import { MotifArt, MotifDivider } from "@/components/templates/Decor";
 import { SectionReveal, TemplateEngine } from "@/components/templates/engines";
 import { Countdown } from "@/components/templates/Countdown";
+import { InviteMineContext } from "@/lib/server";
+import { PlaceMap } from "@/components/templates/PlaceMap";
+import { OwnInviteNote } from "@/components/templates/OwnInviteNote";
 import { RsvpForm } from "@/components/templates/RsvpForm";
 import { BirthdayMagic, TapSparkles, WishBox, WishSky, moodOf } from "@/components/templates/story/birthday";
 import { NameLetters, ReplyForm } from "@/components/templates/story/greeting";
@@ -30,7 +32,7 @@ import { celebrate } from "@/lib/celebrate";
 import { greetingWishes, voiceOf } from "@/lib/greetings";
 import { applyBackground } from "@/lib/backgrounds";
 import { playChimeSound, setMusicVolume, stopBirthdayMelody } from "@/lib/sfx";
-import { formatDateLong, formatTime, initials, mapHref, parseEventDate, displayNames } from "@/lib/format";
+import { formatDateLong, formatTime, initials, parseEventDate, displayNames } from "@/lib/format";
 import { t, tl } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import type { InvitationData, Lang, TemplateDef } from "@/lib/types";
@@ -591,6 +593,7 @@ export function InvitationExperience({
   className?: string;
 }) {
   const { bg } = data;
+  const mine = useContext(InviteMineContext) && mode === "guest";
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const template = useMemo(() => applyBackground(source, data), [source, bg]);
   const { theme } = template;
@@ -804,16 +807,7 @@ export function InvitationExperience({
                     )}
                   </div>
                 </div>
-                <a
-                  href={mapHref(data)}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="flex items-center justify-center gap-2 border-t py-3 text-[10px] font-semibold uppercase tracking-[0.2em] transition hover:opacity-80"
-                  style={{ borderColor: theme.border, color: theme.accent, background: theme.accentSoft }}
-                >
-                  <Navigation size={12} />
-                  {t("invite.openMap", lang)}
-                </a>
+                <PlaceMap mapUrl={data.mapUrl} theme={theme} lang={lang} />
               </div>
               </SectionReveal>}
 
@@ -892,7 +886,7 @@ export function InvitationExperience({
             )}
 
             <SectionReveal className="mt-8">
-              {template.greeting ? <ReplyForm template={template} data={data} lang={lang} /> : <RsvpForm template={template} data={data} lang={lang} />}
+              {mine ? <OwnInviteNote template={template} lang={lang} /> : template.greeting ? <ReplyForm template={template} data={data} lang={lang} /> : <RsvpForm template={template} data={data} lang={lang} />}
             </SectionReveal>
 
             <footer className="pb-24 pt-12 text-center">

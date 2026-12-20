@@ -6,6 +6,7 @@ import { api, type Card, type MyItem } from '../lib/api';
 import { HOLIDAYS, KINDS, themeBg, themeById } from '../data/themes';
 import { confirmBox, haptic } from '../lib/tg';
 import { CopyBtn, shareCard } from './Share';
+import { OwnNote } from '../scenes/common';
 import { Viewer } from './Viewer';
 import { InviteCard } from './InviteCard';
 
@@ -148,6 +149,7 @@ export function WishForm({ id }: { id: string }) {
     try { await api.wish(id, { name, text }); setSent(true); haptic.ok(); } catch { alert('Yuborilmadi'); }
     setBusy(false);
   };
+  if (c.mine) return <div className="page wishform" style={{ background: themeBg(t) }}><OwnNote what="tabrik" /></div>;
   return (
     <div className="page wishform" style={{ background: themeBg(t) }}>
       <div className="paper-card">

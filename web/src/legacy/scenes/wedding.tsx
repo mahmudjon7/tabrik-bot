@@ -4,8 +4,10 @@ import { motion } from 'motion/react';
 import { useFX } from '../components/Stage';
 import { haptic, myName, openLink } from '../lib/tg';
 import { api } from '../lib/api';
-import { links, parseCoords } from '../lib/geo';
-import { NextBtn, Title, type SceneProps } from './common';
+import { placeOf } from '../lib/coords';
+import { links } from '../lib/geo';
+import { MapImage } from '@/components/map/MapImage';
+import { NextBtn, OwnNote, Title, type SceneProps } from './common';
 import { Sticker } from '../components/Sticker';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
@@ -97,14 +99,14 @@ function downloadICS(d: SceneProps['card']['data']) {
 
 export function Venue({ card, next }: SceneProps) {
   const d = card.data;
-  const q = [d.venue, d.address].filter(Boolean).join(', ');
-  const pt = parseCoords(d.map);
+  const place = placeOf(d.map);
+  const pt = place?.point;
   const go = (url: string) => { haptic.tap(); openLink(url); };
   return (
     <div className="scene center">
       <Title small="Manzil">{d.venue || 'To\'yxona'}</Title>
       <motion.div className="paper-card venue-card" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
-        {pt ? <iframe className="map-mini" src={links.embed(pt)} title="Xarita" loading="lazy" /> : <div className="venue-pin"><Fa icon={I.faLocationDot} /></div>}
+        {pt ? <button type="button" className="map-mini" aria-label="Xaritada ochish" onClick={() => go(links.yandex(pt))}><MapImage point={pt} height={190} /></button> : <div className="venue-pin"><Fa icon={I.faLocationDot} /></div>}
         {d.address && <p>{d.address}</p>}
         <div className="venue-btns">
           {pt ? (
@@ -112,17 +114,9 @@ export function Venue({ card, next }: SceneProps) {
               <button className="btn primary" onClick={() => go(links.yandexRoute(pt))}><Fa icon={I.faDiamondTurnRight} /> Yo'l ko'rsatish (Yandex)</button>
               <button className="btn light" onClick={() => go(links.googleRoute(pt))}><Fa icon={I.faDiamondTurnRight} /> Google xaritada yo'l</button>
             </>
-          ) : d.map ? (
-            <>
-              <button className="btn primary" onClick={() => go(d.map!)}><Fa icon={I.faMapLocationDot} /> Xaritada ochish</button>
-              {q && <button className="btn light" onClick={() => go(links.googleSearch(q))}>Google xaritada qidirish</button>}
-            </>
-          ) : (
-            <>
-              <button className="btn primary" onClick={() => go(links.yandexSearch(q))}><Fa icon={I.faMapLocationDot} /> Yandex xaritada ochish</button>
-              <button className="btn light" onClick={() => go(links.googleSearch(q))}>Google xaritada ochish</button>
-            </>
-          )}
+          ) : place ? (
+            <button className="btn primary" onClick={() => go(place.link)}><Fa icon={I.faMapLocationDot} /> Xaritada ochish</button>
+          ) : null}
         </div>
       </motion.div>
       <NextBtn onClick={next} />
@@ -164,7 +158,7 @@ export function RsvpScene({ card, preview }: SceneProps) {
   }
   return (
     <div className="scene">
-      <motion.div className="paper-card" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+      {card.mine ? <OwnNote what="taklifnoma" /> : <motion.div className="paper-card" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
         <div className="eyebrow">Javobingiz</div>
         <h3>Tashrif buyurasizmi?</h3>
         <input placeholder="Ismingiz" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
@@ -182,7 +176,7 @@ export function RsvpScene({ card, preview }: SceneProps) {
         )}
         <textarea placeholder="Yoshlarga tilagingiz (ixtiyoriy)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={300} />
         <button className="btn primary wide" disabled={busy || !name.trim()} onClick={send}>{busy ? 'Yuborilmoqda…' : 'Yuborish'}</button>
-      </motion.div>
+      </motion.div>}
       {wall.length > 0 && (
         <div className="wall">
           <div className="eyebrow light">Mehmonlar tilaklari</div>

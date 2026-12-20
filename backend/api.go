@@ -176,7 +176,7 @@ func cleanData(d CardData) CardData {
 	if !strings.HasPrefix(d.Map, "https://") {
 		d.Map = ""
 	}
-	d.Map = clip(d.Map, 400)
+	d.Map = cleanMapURL(clip(d.Map, 400))
 	d.Invite = cleanInvite(d.Invite)
 	d.Cover = cleanPhoto(d.Cover)
 	return d
@@ -222,6 +222,22 @@ func (a *API) loadCard(w http.ResponseWriter, r *http.Request) *Card {
 	}
 	if err != nil {
 		fail(w, 500, "db")
+		return nil
+	}
+	return c
+}
+
+// isOwner: egalik faqat whoAmI aniqlagan shaxs bo'yicha (Telegram imzosi yoki brauzer kaliti), so'rovdagi ism yoki ID bo'yicha emas.
+func (a *API) isOwner(r *http.Request, c *Card) bool {
+	me := a.whoAmI(r)
+	return me != nil && me.Key == c.Owner
+}
+
+// loadForAnswer: javob, tilak va tashrif javobi uchun; yuborgan odam o'ziga o'zi yoza olmaydi.
+func (a *API) loadForAnswer(w http.ResponseWriter, r *http.Request) *Card {
+	c := a.loadCard(w, r)
+	if c != nil && a.isOwner(r, c) {
+		fail(w, 403, "own")
 		return nil
 	}
 	return c
@@ -311,8 +327,7 @@ func (a *API) getCard(w http.ResponseWriter, r *http.Request) {
 	if c == nil {
 		return
 	}
-	me := a.whoAmI(r)
-	mine := me != nil && me.Key == c.Owner
+	mine := a.isOwner(r, c)
 	wishes, _ := a.store.Wishes(c.ID)
 	out := map[string]any{
 		"id": c.ID, "kind": c.Kind, "theme": c.Theme, "data": c.Data, "created": c.Created,
@@ -360,7 +375,7 @@ func (a *API) openCard(w http.ResponseWriter, r *http.Request) {
 	if c == nil {
 		return
 	}
-	if me := a.whoAmI(r); me != nil && me.Key == c.Owner {
+	if a.isOwner(r, c) {
 		writeJSON(w, 200, map[string]bool{"ok": true, "self": true})
 		return
 	}
@@ -376,7 +391,7 @@ func (a *API) openCard(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) reply(w http.ResponseWriter, r *http.Request) {
-	c := a.loadCard(w, r)
+	c := a.loadForAnswer(w, r)
 	if c == nil {
 		return
 	}
@@ -407,7 +422,7 @@ func (a *API) reply(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) wish(w http.ResponseWriter, r *http.Request) {
-	c := a.loadCard(w, r)
+	c := a.loadForAnswer(w, r)
 	if c == nil {
 		return
 	}
@@ -434,7 +449,7 @@ func (a *API) wish(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) rsvp(w http.ResponseWriter, r *http.Request) {
-	c := a.loadCard(w, r)
+	c := a.loadForAnswer(w, r)
 	if c == nil {
 		return
 	}

@@ -18,6 +18,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { useLang } from "@/components/providers/LanguageProvider";
+import { PlaceField } from "@/components/create/PlaceField";
 import { PhotoManager } from "@/components/create/PhotoManager";
 import { AUDIENCES, MOODS } from "@/components/templates/story/birthday";
 import { BackgroundPicker } from "@/components/create/BackgroundPicker";
@@ -241,15 +242,8 @@ export function EditorPanel({
               />
             </div>
             <div>
-              <label className="field-label">{t("create.field.mapUrl")}</label>
-              <input
-                className="field text-[11px]"
-                value={data.mapUrl}
-                onChange={(event) => update("mapUrl", event.target.value)}
-                placeholder="https://maps.google.com/..."
-                maxLength={600}
-              />
-              <p className="mt-1 text-[8.5px] text-burgundy/35">{t("create.field.mapHint")}</p>
+              <span className="field-label">{t("create.field.mapUrl")}</span>
+              <PlaceField value={data.mapUrl} onChange={(url) => update("mapUrl", url)} lang={lang} />
             </div>
             <div>
               <label className="field-label">{t("create.field.dressCode")}</label>

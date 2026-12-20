@@ -309,6 +309,9 @@ func (b *Bot) handle(u update) {
 		d := c.Data
 		var text, label, suffix string
 		switch {
+		case chat == c.OwnerChat: // yuborgan odam o'z havolasini bosdi: ko'radi, lekin javob yozmaydi
+			text = "👀 Buni o'zingiz yuborgansiz. Ochib ko'rishingiz mumkin, javobni esa faqat siz yuborgan odamlar yozadi."
+			label, suffix = "👀 Ochib ko'rish", "?c="+c.ID
 		case m[1] == "w":
 			text = fmt.Sprintf("🎈 <b>%s</b> <b>%s</b> uchun tabrik tayyorlayapti.\n\nUnga o'z tilagingizni qo'shing — u sharlarni yorib, hammasini o'qiydi!", esc(or(d.From, "Do'stingiz")), esc(d.To))
 			label, suffix = "✍️ Tilak qo'shish", "?w="+c.ID

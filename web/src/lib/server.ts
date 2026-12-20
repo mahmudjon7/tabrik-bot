@@ -4,6 +4,8 @@ import type { InvitationData } from "./types";
 
 /** Ochilgan taklifnomaning serverdagi raqami (tahrirlash va namuna rejimida null). */
 export const InviteIdContext = createContext<string | null>(null);
+/** Ochgan odam shu taklifnomani o'zi yuborganmi (server aniqlaydi): unda javob yozilmaydi. */
+export const InviteMineContext = createContext(false);
 
 export function authHeaders(): Record<string, string> {
   const headers: Record<string, string> = { "X-Guest": guestKey() };
@@ -27,7 +29,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return (await response.json()) as T;
 }
 
-export type ServerInvite = { id: string; kind: string; theme: string; data: { invite?: InvitationData } };
+export type ServerInvite = { id: string; kind: string; theme: string; mine: boolean; data: { invite?: InvitationData } };
 
 export const fetchInvite = (id: string) => request<ServerInvite>("GET", `/api/cards/${encodeURIComponent(id)}`);
 export const markOpened = (id: string) => request("POST", `/api/cards/${id}/open`);

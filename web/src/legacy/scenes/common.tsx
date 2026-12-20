@@ -8,7 +8,7 @@ import { api, type CardData, type Wish } from '../lib/api';
 import { HOLIDAYS, REPLY_CHIPS, type Kind } from '../data/themes';
 import { Balloon3D, HOLIDAY_STICKER, Sticker } from '../components/Sticker';
 
-export type View = { id?: string; kind: Kind; theme: string; data: CardData; wishList: Wish[]; guestWishes?: Wish[] };
+export type View = { id?: string; kind: Kind; theme: string; data: CardData; wishList: Wish[]; guestWishes?: Wish[]; mine?: boolean };
 export type SceneProps = { card: View; next: () => void; preview?: boolean; onBegin?: () => void };
 
 export function Title({ children, small }: { children: React.ReactNode; small?: string }) {
@@ -275,6 +275,17 @@ function Scratch({ text, onReveal }: { text: string; onReveal: () => void }) {
   );
 }
 
+// Yuborgan odam o'zinikini ochganda javob maydoni o'rnida turadi
+export function OwnNote({ what }: { what: string }) {
+  return (
+    <motion.div className="paper-card" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+      <div className="big-ico"><Fa icon={I.faEye} /></div>
+      <h3>Bu siz yuborgan {what}</h3>
+      <p className="muted">O'zingizga javob yoza olmaysiz. Bu yerda siz yuborgan odamlar javob yozadi.</p>
+    </motion.div>
+  );
+}
+
 // ---------- Javob ----------
 export function ReplyScene({ card, preview }: SceneProps) {
   const [chips, setChips] = useState<string[]>([]);
@@ -293,6 +304,7 @@ export function ReplyScene({ card, preview }: SceneProps) {
     } catch { alert('Yuborilmadi, qayta urinib ko\'ring'); }
     setBusy(false);
   };
+  if (card.mine) return <div className="scene center"><OwnNote what="tabrik" /></div>;
   if (sent) {
     return (
       <div className="scene center">
