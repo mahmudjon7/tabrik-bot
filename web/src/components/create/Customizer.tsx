@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { goBack } from "@/shims/router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "@/components/providers/LanguageProvider";
 import { EditorPanel, type UpdateField } from "@/components/create/EditorPanel";
@@ -195,6 +196,7 @@ export function Customizer({ template }: { template: TemplateDef }) {
         <div className="mx-auto flex w-full max-w-[1680px] items-center gap-2 px-3 py-2.5 sm:px-5">
           <Link
             href="/templates"
+            onClick={(event) => { event.preventDefault(); goBack("/templates"); }}
             aria-label={t("create.back")}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-champagne/30 bg-white/60 text-burgundy/65 transition hover:bg-white hover:text-burgundy"
           >

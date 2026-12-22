@@ -6,26 +6,28 @@ import { tg } from '@/legacy/lib/tg';
 import { fetchInvite, InviteIdContext, InviteMineContext, markOpened } from '@/lib/server';
 import { encodeInvitation } from '@/lib/share';
 import { getTemplate } from '@/lib/templatesData';
-import { canGoBack, navigate, SearchOverride, useLocation } from '@/shims/router';
+import { navigate, SearchOverride, useCanGoBack, useLocation } from '@/shims/router';
 import InvitePage, { InviteLoading } from './invite/page';
 import NotFound from './not-found';
 import HomePage from './page';
+import StartPage from './start/page';
 import TemplatesPage from './templates/page';
 
 const DEFAULT_TITLE = 'BlissDay — Raqamli Taklifnomalar Platformasi';
 
 export default function App() {
   const loc = useLocation();
+  const back = useCanGoBack();
 
   // Telegram ichida «orqaga» tugmasi
   useEffect(() => {
     const bb = tg?.BackButton;
     if (!bb) return;
-    if (canGoBack()) bb.show(); else bb.hide();
-    const back = () => history.back();
-    bb.onClick(back);
-    return () => bb.offClick(back);
-  }, [loc]);
+    if (back) bb.show(); else bb.hide();
+    const onBack = () => history.back();
+    bb.onClick(onBack);
+    return () => bb.offClick(onBack);
+  }, [back]);
 
   return <LanguageProvider><Page loc={loc} /></LanguageProvider>;
 }
@@ -44,7 +46,9 @@ function Page({ loc }: { loc: string }) {
       : DEFAULT_TITLE;
   }, [path, template]);
 
-  if (path === '/') return <HomePage />;
+  // Kirishda avval «nima uchun?» va «kimga?» so'raladi; eski bosh sahifa /about da
+  if (path === '/') return <StartPage />;
+  if (path === '/about') return <HomePage />;
   if (path === '/templates' || path === '/create') return <TemplatesPage />;
   if (path === '/invite') return cardId ? <ServerInvitePage key={cardId} id={cardId} /> : <InvitePage />;
   if (template) return <Customizer key={template.id} template={template} />;

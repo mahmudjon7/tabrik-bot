@@ -3,16 +3,13 @@
 import Link from "next/link";
 import { Heart, Instagram, Send, Sparkles } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
-import { useEffect, useState } from "react";
 import { useLang } from "@/components/providers/LanguageProvider";
-import { getConfig } from "@/lib/server";
+
+/** «Telegram» tugmasi shu hisobga yozishni ochadi (Telegram ilovasi raqam bo'yicha ochadi). */
+const CONTACT_TG = "tg://user?id=7457155897";
 
 export function Footer() {
   const { t } = useLang();
-  const [bot, setBot] = useState("");
-  useEffect(() => {
-    void getConfig().then((config) => setBot(config.bot));
-  }, []);
   const year = new Date().getFullYear();
 
   return (
@@ -52,7 +49,7 @@ export function Footer() {
         <div>
           <h3 className="text-[9px] font-bold uppercase tracking-[0.24em] text-burgundy/45">{t("footer.legal")}</h3>
           <ul className="mt-4 space-y-2.5 text-[12px] text-burgundy/65">
-            <li><a href={`https://t.me/${bot}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Send size={12} /> Telegram</a></li>
+            <li><a href={CONTACT_TG} className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Send size={12} /> Telegram</a></li>
             <li><a href="https://instagram.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-burgundy"><Instagram size={12} /> Instagram</a></li>
             <li><a href="mailto:muhammadrizoisroilov90@gmail.com" className="break-all transition hover:text-burgundy">muhammadrizoisroilov90@gmail.com</a></li>
           </ul>

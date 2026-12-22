@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Compass, Eye, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { goBack, useCanGoBack } from "@/shims/router";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { useLang } from "@/components/providers/LanguageProvider";
@@ -84,6 +85,7 @@ export function GuestInviteShell() {
   const templateName = lang === "ru" ? template.nameRu : template.name;
   // Birthday invitations are filled in once by the host; the guest view is strictly read-only.
   const readOnly = template.greeting || template.category === "birthday";
+  const canBack = useCanGoBack();
 
   return (
     <div
@@ -116,6 +118,17 @@ export function GuestInviteShell() {
       <div className="absolute right-5 top-5 z-[80] hidden lg:block">
         <LangSwitch dark />
       </div>
+
+      {canBack && (
+        <button
+          type="button"
+          onClick={() => goBack("/templates")}
+          aria-label={lang === "ru" ? "Назад" : "Orqaga"}
+          className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[90] grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/45 text-white shadow-lg backdrop-blur-xl transition active:scale-95 lg:left-5 lg:top-[4.6rem] lg:bottom-auto lg:border-champagne/30 lg:bg-white/75 lg:text-burgundy"
+        >
+          <ArrowLeft size={17} />
+        </button>
+      )}
 
       <PhoneFrame className="h-full w-full lg:h-[min(844px,92dvh)] lg:w-[400px]">
         <div className="h-full w-full lg:[--notch:34px]">

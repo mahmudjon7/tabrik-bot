@@ -2,27 +2,40 @@
 
 import { ArrowRight, ArrowUpRight, CalendarDays, Eye, PenLine, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+/** Tanlangan bo'lim «orqaga» qaytganda saqlanib qolsin. */
+const KEEP = "blissday.catalog";
+const kept = (): { category?: string; level?: string; search?: string } => {
+  try { return JSON.parse(sessionStorage.getItem(KEEP) ?? "{}"); } catch { return {}; }
+};
 import { useLang } from "@/components/providers/LanguageProvider";
 import { MiniInvitation } from "@/components/templates/MiniInvitation";
 import { CATEGORY_LABELS, LEVEL_LABELS, LEVEL_SHORT, t as translate, tl } from "@/lib/i18n";
-import { CATEGORY_COUNTS, TEMPLATES } from "@/lib/templatesData";
+import { TEMPLATES } from "@/lib/templatesData";
+import { SECTION_COUNTS, SECTIONS, sectionOf, type SectionKey } from "@/lib/sections";
 import { cn } from "@/lib/cn";
-import type { Category, Level } from "@/lib/types";
+import type { Level } from "@/lib/types";
 
-type CategoryFilter = "all" | Category;
+type CategoryFilter = "all" | SectionKey;
 type LevelFilter = "all" | Level;
 
-const CATEGORIES: Category[] = ["wedding", "mom", "birthday", "celebration"];
 const LEVELS: Level[] = ["calm", "medium", "rich"];
 
 export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) {
   const { lang, t } = useLang();
   const [names, setNames] = useState("");
   const [date, setDate] = useState("");
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<CategoryFilter>("all");
-  const [level, setLevel] = useState<LevelFilter>("all");
+  const [search, setSearch] = useState(() => kept().search ?? "");
+  // Boshlash sahifasidan ?bolim=... bilan kelinsa, o'sha bo'lim ochiladi
+  const [category, setCategory] = useState<CategoryFilter>(() => {
+    const fromUrl = new URLSearchParams(location.search).get("bolim");
+    return sectionOf(fromUrl)?.key ?? sectionOf(kept().category)?.key ?? "all";
+  });
+  const [level, setLevel] = useState<LevelFilter>(() => (kept().level as LevelFilter) ?? "all");
+  useEffect(() => {
+    try { sessionStorage.setItem(KEEP, JSON.stringify({ category, level, search })); } catch { /* xotira yopiq */ }
+  }, [category, level, search]);
   const [activeCard, setActiveCard] = useState<string | null>(null);
 
   const toggleCard = (id: string) => setActiveCard((current) => (current === id ? null : id));
@@ -30,7 +43,7 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     return TEMPLATES.filter((template) => {
-      if (category !== "all" && template.category !== category) return false;
+      if (category !== "all" && !sectionOf(category)!.test(template)) return false;
       if (level !== "all" && template.level !== level) return false;
       if (query) {
         const haystack = [
@@ -180,10 +193,11 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
             >
               {t("common.all")} <span className="opacity-60">{TEMPLATES.length}</span>
             </button>
-            {CATEGORIES.map((item) => (
+            {SECTIONS.map(({ key: item, label }) => (
               <button
                 key={item}
                 type="button"
+                ref={(node) => { if (node && category === item) node.scrollIntoView({ block: "nearest", inline: "center" }); }}
                 onClick={() => setCategory(item)}
                 className={cn(
                   "shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition",
@@ -192,7 +206,7 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
                     : "border-burgundy/10 bg-white/60 text-burgundy/60 hover:border-burgundy/25",
                 )}
               >
-                {tl(CATEGORY_LABELS[item], lang)} <span className="opacity-60">{CATEGORY_COUNTS[item]}</span>
+                {tl(label, lang)} <span className="opacity-60">{SECTION_COUNTS[item]}</span>
               </button>
             ))}
           </div>
@@ -307,7 +321,7 @@ export function Catalog({ compactHeader = false }: { compactHeader?: boolean }) 
                     <p className="mt-0.5 line-clamp-1 text-[8.5px] text-burgundy/45">{tl(template.tagline, lang)}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1">
                       <span className="rounded-full bg-burgundy/6 px-1.5 py-0.5 text-[7px] font-semibold uppercase tracking-[0.08em] text-burgundy/50">
-                        {tl(CATEGORY_LABELS[template.category], lang)}
+                        {tl(SECTIONS.find((section) => section.test(template))?.label ?? CATEGORY_LABELS[template.category], lang)}
                       </span>
                       <span className="rounded-full bg-champagne/15 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.06em] text-champagne-deep">
                         {t("common.free")}

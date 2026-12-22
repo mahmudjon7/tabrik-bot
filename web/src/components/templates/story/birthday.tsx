@@ -40,27 +40,29 @@ export const MOODS: Record<Audience, Mood> = {
     ],
   },
   love: {
-    title: { uz: "Sevganimga", ru: "Любимому человеку" },
+    // kalit "love" eski havolalar uchun saqlanadi; yozuvi — do'stga
+    title: { uz: "Do'stimga", ru: "Другу" },
     colors: ["#d9365b", "#f06a86", "#b3203f", "#ff9aae", "#e2556f", "#f7c0c9"],
     wishes: [
-      { uz: "Sen borsan — kunlarim yorug'", ru: "Ты есть — и мои дни светлы" },
-      { uz: "Kulging — eng sevgan qo'shig'im", ru: "Твой смех — моя любимая песня" },
-      { uz: "Har bir orzung yonida bo'laman", ru: "Я буду рядом с каждой твоей мечтой" },
-      { uz: "Yuragim doim sen bilan", ru: "Моё сердце всегда с тобой" },
-      { uz: "Bugun butun osmon seniki", ru: "Сегодня всё небо — твоё" },
-      { uz: "Sen mening eng go'zal sovg'amsan", ru: "Ты — мой самый прекрасный подарок" },
+      { uz: "Sendek do'stim borligidan baxtliman", ru: "Я счастлив, что у меня есть такой друг" },
+      { uz: "Do'stligimiz abadiy bo'lsin", ru: "Пусть наша дружба будет вечной" },
+      { uz: "Har bir orzung ushalsin, do'stim", ru: "Пусть сбудется каждая твоя мечта, друг" },
+      { uz: "Qiyin kunda doim yoningdaman", ru: "В трудный день я всегда рядом" },
+      { uz: "Omading hech qachon kamaymasin", ru: "Пусть удача никогда не покидает тебя" },
+      { uz: "Bugun butun bayram seniki", ru: "Сегодня весь праздник — твой" },
     ],
   },
   girl: {
-    title: { uz: "Go'zal qizga", ru: "Прекрасной девушке" },
+    // kalit "girl" eski havolalar uchun saqlanadi; yozuvi — dugonaga
+    title: { uz: "Dugonamga", ru: "Подруге" },
     colors: ["#f58ac0", "#b79af2", "#8fd0f5", "#ffd166", "#f9a8d4", "#a5e3c4"],
     wishes: [
       { uz: "Malikadek baxtli bo'l", ru: "Будь счастлива, как принцесса" },
       { uz: "Orzularing qanot chiqarsin", ru: "Пусть мечты обретут крылья" },
       { uz: "Har kuning ertakdek o'tsin", ru: "Пусть каждый день будет как сказка" },
       { uz: "Yulduzlar senga kulib boqsin", ru: "Пусть звёзды улыбаются тебе" },
-      { uz: "Quvnoq va aqlli qiz bo'lib ulg'ay", ru: "Расти весёлой и умной" },
-      { uz: "Do'stlaring ko'p bo'lsin", ru: "Пусть будет много друзей" },
+      { uz: "Sendek dugonam borligidan baxtliman", ru: "Я счастлива, что у меня есть такая подруга" },
+      { uz: "Kulging hech qachon so'nmasin", ru: "Пусть твой смех никогда не угасает" },
     ],
   },
   friend: {
